@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import {
   getProgressState,
   saveCreativeProject,
@@ -8,6 +8,7 @@ import {
 import { BlockType, KidsInterest, ProficiencyLevel } from "@/lib/types";
 
 export async function GET() {
+  await connection();
   return NextResponse.json({ progress: getProgressState() });
 }
 

@@ -20,7 +20,8 @@ const MODULES = [
   {
     badge: "Spec 2 • Ages 4–8",
     title: "Gamified Visual Learning Engine",
-    subtitle: "ScratchJr-inspired block coding + Learn → Play → Assess → Reward → Unlock",
+    subtitle:
+      "ScratchJr-inspired block coding + Learn → Play → Assess → Reward → Unlock",
     href: "/kids/engine",
     cta: "Launch Visual Engine",
     gradient: "from-sky-500 via-indigo-500 to-violet-500",
@@ -106,12 +107,14 @@ export default function PrototypeHubPage() {
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-indigo-950/90">
           <strong>No — they are three distinct, complementary layers:</strong>{" "}
-          <strong>Spec 1</strong> is the playful <em>Kids Mode Dashboard (Ages 4–8)</em>{" "}
-          (navigation hub, companion, narration, rewards, and concept cards).{" "}
-          <strong>Spec 2</strong> is the <em>Visual Block-Coding &amp; Assessment Engine</em>{" "}
-          (frontend stage + backend validation/progression APIs) that powers the lessons inside Kids Mode.{" "}
-          <strong>Spec 3</strong> is a separate <em>Guided Learning Dashboard (Ages 9–15)</em>{" "}
-          that bridges older learners into real HTML/CSS, JS, TypeScript, and Python coding.
+          <strong>Spec 1</strong> is the playful{" "}
+          <em>Kids Mode Dashboard (Ages 4–8)</em> (navigation hub, companion,
+          narration, rewards, and concept cards). <strong>Spec 2</strong> is the{" "}
+          <em>Visual Block-Coding &amp; Assessment Engine</em> (frontend stage +
+          backend validation/progression APIs) that powers the lessons inside
+          Kids Mode. <strong>Spec 3</strong> is a separate{" "}
+          <em>Guided Learning Dashboard (Ages 9–15)</em> that bridges older
+          learners into real HTML/CSS, JS, TypeScript, and Python coding.
         </p>
       </section>
 

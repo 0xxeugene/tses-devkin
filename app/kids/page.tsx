@@ -93,9 +93,41 @@ const PATH_OFFSETS = [
   "translate-x-0",
 ];
 
+const DEFAULT_PROGRESS: LearnerProgressState = {
+  learnerId: "learner-maya-01",
+  learnerName: "Maya",
+  age: 6,
+  selectedInterests: ["space", "animals", "robots"],
+  level: "beginner",
+  xp: 40,
+  coins: 25,
+  stars: 3,
+  streakDays: 4,
+  badges: [
+    {
+      id: "badge-welcome",
+      name: "First Spark",
+      icon: "🌟",
+      earnedAt: "",
+    },
+  ],
+  completedLessons: {},
+  savedPrograms: {},
+  unlockedLessonIds: ["seq-1"],
+  projects: [
+    {
+      id: "proj-dance",
+      title: "Pip's Happy Dance",
+      blocks: ["move_right", "jump", "sparkle", "sound"],
+      createdAt: "",
+      emoji: "🦊",
+    },
+  ],
+};
+
 export default function KidsDashboardPage() {
   const [activeSection, setActiveSection] = useState<KidsSection>("adventures");
-  const [progress, setProgress] = useState<LearnerProgressState | null>(null);
+  const [progress, setProgress] = useState<LearnerProgressState>(DEFAULT_PROGRESS);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [pipMessage, setPipMessage] = useState(

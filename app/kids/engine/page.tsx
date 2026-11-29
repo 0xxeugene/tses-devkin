@@ -36,7 +36,9 @@ function VisualEngineInner() {
   const [selectedLessonId, setSelectedLessonId] = useState<string>(
     requestedLessonId || KIDS_LESSONS[0].id
   );
-  const [phase, setPhase] = useState<EnginePhase>("learn");
+  const [phase, setPhase] = useState<EnginePhase>("play");
+  const [demoUnlockAll, setDemoUnlockAll] = useState(true);
+  const [lockNotice, setLockNotice] = useState<string | null>(null);
   const [blocks, setBlocks] = useState<BlockType[]>([]);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [isRunning, setIsRunning] = useState(false);
@@ -276,13 +278,17 @@ function VisualEngineInner() {
 
   const selectLesson = (targetId: string) => {
     const unlocked = progress?.unlockedLessonIds ?? ["seq-1"];
-    if (!unlocked.includes(targetId)) {
-      speakNarration("Complete the previous lesson first to unlock this one!", audioEnabled);
+    if (!demoUnlockAll && !unlocked.includes(targetId)) {
+      const msg = "Complete the previous lesson first (or turn on Demo Unlock All)!";
+      setLockNotice(msg);
+      speakNarration(msg, audioEnabled);
+      window.setTimeout(() => setLockNotice(null), 3000);
       return;
     }
+    setLockNotice(null);
     setSelectedLessonId(targetId);
     setBlocks(progress?.savedPrograms[targetId]?.blocks ?? []);
-    setPhase("learn");
+    setPhase("play");
   };
 
   const unlockedIds = progress?.unlockedLessonIds ?? ["seq-1"];
@@ -319,7 +325,7 @@ function VisualEngineInner() {
           {/* Lesson Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
             {KIDS_LESSONS.map((l) => {
-              const unlocked = unlockedIds.includes(l.id);
+              const unlocked = demoUnlockAll || unlockedIds.includes(l.id);
               const done = Boolean(completedMap[l.id]);
               const active = l.id === lesson.id;
               return (
@@ -327,12 +333,12 @@ function VisualEngineInner() {
                   key={l.id}
                   type="button"
                   onClick={() => selectLesson(l.id)}
-                  className={`rounded-2xl border-2 px-3 py-1.5 text-xs font-black transition ${
+                  className={`duo-btn rounded-2xl px-3 py-1.5 text-xs font-black ${
                     active
-                      ? "border-indigo-500 bg-indigo-600 text-white"
+                      ? "duo-purple"
                       : unlocked
-                      ? "border-slate-200 bg-white text-slate-700 hover:bg-indigo-50"
-                      : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+                      ? "duo-white"
+                      : "cursor-not-allowed border-2 border-slate-200 bg-slate-100 text-slate-400"
                   }`}
                 >
                   {done ? "⭐ " : !unlocked ? "🔒 " : ""}
@@ -342,13 +348,29 @@ function VisualEngineInner() {
             })}
             <button
               type="button"
+              onClick={() => setDemoUnlockAll((d) => !d)}
+              className={`duo-btn rounded-2xl px-3 py-1.5 text-xs font-black ${
+                demoUnlockAll ? "duo-gold" : "duo-white"
+              }`}
+              title="Toggle prerequisite locks for demoing"
+            >
+              {demoUnlockAll ? "🔓 Demo All Open" : "🔒 Locks On"}
+            </button>
+            <button
+              type="button"
               onClick={() => setAudioEnabled((a) => !a)}
-              className="ml-1 rounded-2xl border-2 border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-black text-sky-900"
+              className="duo-btn duo-blue ml-1 rounded-2xl px-3 py-1.5 text-xs font-black"
             >
               {audioEnabled ? "🔊" : "🔇"}
             </button>
           </div>
         </div>
+
+        {lockNotice && (
+          <div className="mt-3 rounded-2xl bg-[#ffdfe0] px-4 py-2.5 text-center text-xs font-black text-[#ea2b2b]">
+            🔒 {lockNotice}
+          </div>
+        )}
 
         {/* Duolingo-style Thick Green Progress Bar + Stepper */}
         <div className="mt-5 rounded-3xl border-2 border-[#e5e5e5] bg-white p-4">
@@ -380,7 +402,7 @@ function VisualEngineInner() {
               const clickable =
                 step.id === "learn" ||
                 step.id === "play" ||
-                (step.id === "assess" && challengePassed) ||
+                (step.id === "assess" && (demoUnlockAll || challengePassed)) ||
                 (step.id === "reward" && Boolean(rewardResult));
               return (
                 <button
