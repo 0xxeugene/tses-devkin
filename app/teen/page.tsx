@@ -24,6 +24,7 @@ import {
   LuZap,
 } from "react-icons/lu";
 import TeenPlayableGame from "@/components/TeenPlayableGame";
+import { playPopSound } from "@/lib/sounds";
 
 type InterestId = "game" | "web" | "ai" | "app" | "creative" | "robotics";
 
@@ -33,6 +34,9 @@ interface InterestOption {
   tagline: string;
   stack: string;
   gradient: string;
+  softActive: string;
+  softIcon: string;
+  softCheck: string;
   icon: typeof LuGlobe;
 }
 
@@ -43,6 +47,9 @@ const INTERESTS: InterestOption[] = [
     tagline: "2D physics, arcade loops, scores & power-ups",
     stack: "JS • TS • Canvas",
     gradient: "from-violet-500 to-fuchsia-600",
+    softActive: "border-violet-300 bg-violet-50/90 text-violet-950 shadow-sm",
+    softIcon: "bg-violet-200/70 text-violet-700",
+    softCheck: "bg-violet-500 text-white",
     icon: LuGamepad2,
   },
   {
@@ -51,6 +58,9 @@ const INTERESTS: InterestOption[] = [
     tagline: "Interactive sites, sleek layouts & animations",
     stack: "HTML • CSS • JS",
     gradient: "from-cyan-500 to-blue-600",
+    softActive: "border-sky-300 bg-sky-50/90 text-sky-950 shadow-sm",
+    softIcon: "bg-sky-200/70 text-sky-700",
+    softCheck: "bg-sky-500 text-white",
     icon: LuGlobe,
   },
   {
@@ -59,6 +69,9 @@ const INTERESTS: InterestOption[] = [
     tagline: "Smart classifiers, chatbots & data logic",
     stack: "Python • ML",
     gradient: "from-emerald-500 to-teal-600",
+    softActive: "border-emerald-300 bg-emerald-50/90 text-emerald-950 shadow-sm",
+    softIcon: "bg-emerald-200/70 text-emerald-700",
+    softCheck: "bg-emerald-500 text-white",
     icon: LuCpu,
   },
   {
@@ -67,6 +80,9 @@ const INTERESTS: InterestOption[] = [
     tagline: "Mobile-style tools, typed models & APIs",
     stack: "TypeScript • React",
     gradient: "from-amber-500 to-orange-600",
+    softActive: "border-amber-300 bg-amber-50/90 text-amber-950 shadow-sm",
+    softIcon: "bg-amber-200/70 text-amber-700",
+    softCheck: "bg-amber-500 text-white",
     icon: LuSmartphone,
   },
   {
@@ -75,6 +91,9 @@ const INTERESTS: InterestOption[] = [
     tagline: "Neon cards, micro-interactions & digital art",
     stack: "CSS • SVG • JS",
     gradient: "from-pink-500 to-rose-600",
+    softActive: "border-rose-300 bg-rose-50/90 text-rose-950 shadow-sm",
+    softIcon: "bg-rose-200/70 text-rose-700",
+    softCheck: "bg-rose-500 text-white",
     icon: LuPalette,
   },
   {
@@ -83,6 +102,9 @@ const INTERESTS: InterestOption[] = [
     tagline: "Sensor rules, automation & pathfinding",
     stack: "Python • Logic",
     gradient: "from-indigo-500 to-sky-600",
+    softActive: "border-indigo-300 bg-indigo-50/90 text-indigo-950 shadow-sm",
+    softIcon: "bg-indigo-200/70 text-indigo-700",
+    softCheck: "bg-indigo-500 text-white",
     icon: LuRocket,
   },
 ];
@@ -387,6 +409,7 @@ export default function TeenGuidedDashboardPage() {
   const [showBridge, setShowBridge] = useState(true);
 
   const toggleInterest = (id: InterestId) => {
+    playPopSound(true);
     setSelectedInterests((prev) =>
       prev.includes(id)
         ? prev.length > 1
@@ -435,6 +458,101 @@ export default function TeenGuidedDashboardPage() {
     }
   };
 
+  // Minimal, bright, whitespace-rich onboarding screen (Pinterest / Apple / Duolingo feel)
+  if (showOnboarding) {
+    return (
+      <div className="min-h-screen bg-white text-slate-900">
+        <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-4xl flex-col items-center justify-center px-6 py-16">
+          {/* Subtle top pill */}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-slate-500">
+            <LuSparkles className="h-3.5 w-3.5 text-[#58cc02]" />
+            <span>GUIDED STUDIO • AGES 9–15</span>
+          </span>
+
+          {/* Airy centered headline */}
+          <h1 className="mt-6 text-center text-3xl font-black tracking-tight text-slate-900 sm:text-5xl">
+            What do you want to create?
+          </h1>
+          <p className="mt-3 max-w-md text-center text-sm font-semibold text-slate-400 sm:text-base">
+            Tap the worlds that excite you. Your studio feed will shape itself around your picks.
+          </p>
+
+          {/* Compact, Soft-Pastel Floating Interactive Pills */}
+          <div className="mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-3">
+            {INTERESTS.map((interest) => {
+              const Icon = interest.icon;
+              const picked = selectedInterests.includes(interest.id);
+              return (
+                <button
+                  key={interest.id}
+                  type="button"
+                  onClick={() => toggleInterest(interest.id)}
+                  className={`group relative flex items-center gap-2.5 rounded-full border-[1.5px] px-4 py-2.5 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-200 ${
+                    picked
+                      ? `animate-interest-spring ${interest.softActive}`
+                      : "border-slate-200/90 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50/70"
+                  }`}
+                >
+                  <span
+                    key={`${interest.id}-${picked ? "on" : "off"}`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                      picked
+                        ? `animate-icon-wiggle ${interest.softIcon}`
+                        : "bg-slate-100 text-slate-500 group-hover:bg-slate-200/70"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+
+                  <div className="pr-0.5">
+                    <span className="block text-sm font-bold leading-tight">
+                      {interest.label}
+                    </span>
+                    <span className="block font-mono text-[10px] font-medium text-slate-400">
+                      {interest.stack}
+                    </span>
+                  </div>
+
+                  {picked && (
+                    <span
+                      className={`animate-pop-in ml-0.5 flex h-5 w-5 items-center justify-center rounded-full ${interest.softCheck}`}
+                    >
+                      <LuCheck className="h-3 w-3 stroke-[3]" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Clean CTA with lots of breathing room */}
+          <div className="mt-12 flex flex-col items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                playPopSound(true);
+                setActiveFilter("for_you");
+                setShowOnboarding(false);
+              }}
+              className="duo-btn duo-green inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-black"
+            >
+              <span>Continue to My Feed</span>
+              <LuArrowRight className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
+              <span>
+                {selectedInterests.length} selected
+              </span>
+              <span>•</span>
+              <span>Change anytime</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 pb-16 text-slate-100">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
@@ -449,11 +567,7 @@ export default function TeenGuidedDashboardPage() {
                 Guided Learning Studio • Ages 9–15
               </span>
               <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
-                {showOnboarding
-                  ? "Pick Your Interests"
-                  : openItem
-                  ? openItem.title
-                  : "Your For You Studio Feed"}
+                {openItem ? openItem.title : "Your For You Studio Feed"}
               </h1>
             </div>
           </div>
@@ -467,106 +581,19 @@ export default function TeenGuidedDashboardPage() {
               <LuFlame className="h-3.5 w-3.5 fill-amber-400" />
               <span>9 Days</span>
             </span>
-            {!showOnboarding && (
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenItemId(null);
-                  setShowOnboarding(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700"
-              >
-                <LuSlidersHorizontal className="h-3.5 w-3.5" />
-                <span>Edit Interests ({selectedInterests.length})</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                setOpenItemId(null);
+                setShowOnboarding(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700"
+            >
+              <LuSlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Edit Interests ({selectedInterests.length})</span>
+            </button>
           </div>
         </div>
-
-        {/* STEP 1: PINTEREST / TIKTOK INTEREST PICKER */}
-        {showOnboarding && (
-          <section className="mt-6 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-300">
-                <LuSparkles className="h-3.5 w-3.5" />
-                <span>Personalized Discovery</span>
-              </span>
-              <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">
-                What do you want to build today?
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-400">
-                Pick the topics you love — just like TikTok or Pinterest, your
-                Guided Studio feed, coding labs, and projects will adapt to your
-                picks.
-              </p>
-            </div>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {INTERESTS.map((interest) => {
-                const Icon = interest.icon;
-                const picked = selectedInterests.includes(interest.id);
-                return (
-                  <button
-                    key={interest.id}
-                    type="button"
-                    onClick={() => toggleInterest(interest.id)}
-                    className={`group relative flex flex-col items-start rounded-3xl border-2 p-5 text-left transition ${
-                      picked
-                        ? "border-emerald-400 bg-slate-900 shadow-lg ring-2 ring-emerald-400/25"
-                        : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
-                    }`}
-                  >
-                    <div className="flex w-full items-center justify-between">
-                      <span
-                        className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${interest.gradient} text-white shadow-sm`}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </span>
-                      <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition ${
-                          picked
-                            ? "border-emerald-400 bg-emerald-400 text-slate-950"
-                            : "border-slate-700 text-transparent"
-                        }`}
-                      >
-                        <LuCheck className="h-4 w-4 stroke-[3]" />
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-lg font-black text-white">
-                      {interest.label}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      {interest.tagline}
-                    </p>
-                    <span className="mt-3 rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-300">
-                      {interest.stack}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-6">
-              <p className="text-xs font-semibold text-slate-400">
-                {selectedInterests.length} interest
-                {selectedInterests.length === 1 ? "" : "s"} selected • Your feed
-                updates live
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveFilter("for_you");
-                  setShowOnboarding(false);
-                }}
-                className="duo-btn duo-green inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-black"
-              >
-                <span>Build My For You Feed</span>
-                <LuArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </section>
-        )}
 
         {/* STEP 2: PERSONALIZED "FOR YOU" FEED (PINTEREST / TIKTOK STYLE) */}
         {!showOnboarding && !openItem && (
