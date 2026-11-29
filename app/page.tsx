@@ -1,4 +1,13 @@
 import Link from "next/link";
+import {
+  LuArrowRight,
+  LuCheck,
+  LuPawPrint,
+  LuPuzzle,
+  LuUsers,
+  LuZap,
+} from "react-icons/lu";
+import { AppIcon } from "@/components/AppIcon";
 
 const MODULES = [
   {
@@ -9,12 +18,13 @@ const MODULES = [
     cta: "Open Kids Mode",
     gradient: "from-amber-400 via-orange-400 to-pink-500",
     bg: "bg-amber-50/70 border-amber-200",
-    emoji: "🦊",
+    iconName: "fox",
+    iconBg: "bg-amber-100 text-amber-600",
     highlights: [
-      "6 visual sections: My Adventures, Learn, Play, My Projects, My Rewards, Achievements",
+      "Duolingo-inspired winding adventure path with 6 visual sections",
       "Pip the Fox companion with Web Speech audio narration & replay",
       "Animated concept cards (e.g., Variable as a Magic Box)",
-      "Beginner / Intermediate / Expert levels + interest filters + reduced-motion",
+      "3 playable MVP coding games + Beginner / Intermediate / Expert levels",
     ],
   },
   {
@@ -26,10 +36,11 @@ const MODULES = [
     cta: "Launch Visual Engine",
     gradient: "from-sky-500 via-indigo-500 to-violet-500",
     bg: "bg-sky-50/70 border-sky-200",
-    emoji: "🧩",
+    iconName: "puzzle",
+    iconBg: "bg-sky-100 text-sky-600",
     highlights: [
       "Draggable & clickable visual blocks (Motion, Loops, Variables, If-Conditions)",
-      "Live animated grid stage with Run, Step, Undo, Restart & instant feedback",
+      "Live animated grid stage with Run, Undo, Restart & instant feedback",
       "Post-lesson mini-quiz, celebration stars/XP/coins, and prerequisite unlocking",
       "Backed by live APIs that save programs & prevent duplicate rewards",
     ],
@@ -43,12 +54,13 @@ const MODULES = [
     gradient: "from-emerald-500 via-teal-500 to-cyan-600",
     bg: "bg-slate-900 text-white border-slate-800",
     dark: true,
-    emoji: "⚡",
+    iconName: "zap",
+    iconBg: "bg-emerald-500/20 text-emerald-400",
     highlights: [
       "4 career-inspired tracks: Game Dev, Web Dev, AI & Data, App Dev",
       "Real languages: HTML/CSS, JavaScript, TypeScript, Python",
-      "Blocks-to-Code Bridge + live interactive code sandbox with instant output",
-      "Structured missions, XP streaks, skill tree, and independent project studio",
+      "Blocks-to-Code Bridge + live interactive code sandbox & playable Canvas game",
+      "Structured missions, XP streaks, and independent project studio",
     ],
   },
 ];
@@ -74,27 +86,31 @@ export default function PrototypeHubPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/kids"
-              className="rounded-2xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-amber-300"
+              className="duo-btn duo-gold inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold"
             >
-              🦊 Demo Kids Mode (4–8)
+              <LuPawPrint className="h-4 w-4" />
+              <span>Demo Kids Mode (4–8)</span>
             </Link>
             <Link
               href="/kids/engine"
-              className="rounded-2xl bg-sky-400 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-sky-300"
+              className="duo-btn duo-blue inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold"
             >
-              🧩 Demo Visual Engine (4–8)
+              <LuPuzzle className="h-4 w-4" />
+              <span>Demo Visual Engine (4–8)</span>
             </Link>
             <Link
               href="/teen"
-              className="rounded-2xl bg-emerald-400 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-emerald-300"
+              className="duo-btn duo-green inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold"
             >
-              ⚡ Demo Guided Studio (9–15)
+              <LuZap className="h-4 w-4" />
+              <span>Demo Guided Studio (9–15)</span>
             </Link>
             <Link
               href="/guardian"
-              className="rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
             >
-              👨‍👩‍👧 Guardian Progress View
+              <LuUsers className="h-4 w-4" />
+              <span>Guardian Progress View</span>
             </Link>
           </div>
         </div>
@@ -109,7 +125,8 @@ export default function PrototypeHubPage() {
           <strong>No — they are three distinct, complementary layers:</strong>{" "}
           <strong>Spec 1</strong> is the playful{" "}
           <em>Kids Mode Dashboard (Ages 4–8)</em> (navigation hub, companion,
-          narration, rewards, and concept cards). <strong>Spec 2</strong> is the{" "}
+          narration, rewards, playable games, and concept cards).{" "}
+          <strong>Spec 2</strong> is the{" "}
           <em>Visual Block-Coding &amp; Assessment Engine</em> (frontend stage +
           backend validation/progression APIs) that powers the lessons inside
           Kids Mode. <strong>Spec 3</strong> is a separate{" "}
@@ -136,8 +153,10 @@ export default function PrototypeHubPage() {
                 >
                   {mod.badge}
                 </span>
-                <span className="text-3xl" aria-hidden="true">
-                  {mod.emoji}
+                <span
+                  className={`flex h-11 w-11 items-center justify-center rounded-2xl ${mod.iconBg}`}
+                >
+                  <AppIcon name={mod.iconName} className="h-6 w-6" />
                 </span>
               </div>
 
@@ -159,7 +178,7 @@ export default function PrototypeHubPage() {
               <ul className="mt-5 space-y-2.5 text-sm">
                 {mod.highlights.map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <span className="mt-0.5 text-emerald-500">✔</span>
+                    <LuCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
                     <span
                       className={mod.dark ? "text-slate-200" : "text-slate-700"}
                     >
@@ -172,9 +191,10 @@ export default function PrototypeHubPage() {
 
             <Link
               href={mod.href}
-              className={`mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r ${mod.gradient} px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:opacity-95`}
+              className={`group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r ${mod.gradient} px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:opacity-95`}
             >
-              {mod.cta} →
+              <span>{mod.cta}</span>
+              <LuArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
             </Link>
           </div>
         ))}

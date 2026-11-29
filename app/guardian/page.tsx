@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  LuArrowRight,
+  LuFlame,
+  LuGem,
+  LuRefreshCw,
+  LuStar,
+} from "react-icons/lu";
 
 interface GuardianSummary {
   household: string;
@@ -87,15 +94,17 @@ export default function GuardianViewPage() {
           <button
             type="button"
             onClick={loadSummary}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
           >
-            🔄 Refresh Live Data
+            <LuRefreshCw className="h-3.5 w-3.5" />
+            <span>Refresh Live Data</span>
           </button>
           <Link
             href="/kids/engine"
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
           >
-            Open Child&apos;s Engine →
+            <span>Open Child&apos;s Engine</span>
+            <LuArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
@@ -112,18 +121,20 @@ export default function GuardianViewPage() {
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-bold uppercase text-slate-500">XP &amp; Coins</p>
+          <p className="text-xs font-bold uppercase text-slate-500">XP &amp; Gems</p>
           <p className="mt-1 text-2xl font-black text-indigo-700">
             {summary.metrics.xp} XP
           </p>
-          <p className="text-xs font-semibold text-amber-600">
-            🪙 {summary.metrics.coins} Coins
+          <p className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600">
+            <LuGem className="h-3.5 w-3.5" />
+            <span>{summary.metrics.coins} Gems</span>
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <p className="text-xs font-bold uppercase text-slate-500">Stars Earned</p>
-          <p className="mt-1 text-2xl font-black text-amber-500">
-            ⭐ {summary.metrics.stars}
+          <p className="mt-1 inline-flex items-center gap-1.5 text-2xl font-black text-amber-500">
+            <LuStar className="h-6 w-6 fill-amber-400" />
+            <span>{summary.metrics.stars}</span>
           </p>
           <p className="text-xs font-semibold text-slate-500">
             {summary.metrics.badgesCount} Badges unlocked
@@ -131,8 +142,9 @@ export default function GuardianViewPage() {
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <p className="text-xs font-bold uppercase text-slate-500">Learning Streak</p>
-          <p className="mt-1 text-2xl font-black text-orange-600">
-            🔥 {summary.metrics.streakDays} Days
+          <p className="mt-1 inline-flex items-center gap-1.5 text-2xl font-black text-orange-600">
+            <LuFlame className="h-6 w-6 fill-orange-500" />
+            <span>{summary.metrics.streakDays} Days</span>
           </p>
           <p className="text-xs font-semibold text-slate-500">Active this week</p>
         </div>
@@ -183,8 +195,16 @@ export default function GuardianViewPage() {
                   <td className="py-3.5 pr-4 font-mono text-xs text-slate-600">
                     {row.savedBlocksCount} blocks
                   </td>
-                  <td className="py-3.5 font-bold text-amber-600">
-                    {row.starsEarned > 0 ? "⭐".repeat(row.starsEarned) : "—"}
+                  <td className="py-3.5">
+                    {row.starsEarned > 0 ? (
+                      <span className="inline-flex items-center gap-0.5 text-amber-500">
+                        {Array.from({ length: row.starsEarned }).map((_, i) => (
+                          <LuStar key={i} className="h-4 w-4 fill-amber-400" />
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">—</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -195,4 +215,3 @@ export default function GuardianViewPage() {
     </main>
   );
 }
-

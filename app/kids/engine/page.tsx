@@ -3,6 +3,35 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import {
+  LuArrowLeft,
+  LuArrowRight,
+  LuBox,
+  LuCheck,
+  LuCircleHelp,
+  LuFlag,
+  LuGem,
+  LuHeart,
+  LuLightbulb,
+  LuLock,
+  LuLockOpen,
+  LuMountain,
+  LuMusic,
+  LuPlay,
+  LuPuzzle,
+  LuRotateCcw,
+  LuSave,
+  LuShieldCheck,
+  LuSparkles,
+  LuStar,
+  LuTrash2,
+  LuTrophy,
+  LuUndo2,
+  LuUsers,
+  LuVolume2,
+  LuVolumeX,
+  LuX,
+} from "react-icons/lu";
 import { BLOCK_DEFINITIONS, KIDS_LESSONS } from "@/lib/kidsCurriculum";
 import { runBlockProgram } from "@/lib/blockEngine";
 import { speakNarration, stopNarration } from "@/lib/narration";
@@ -18,14 +47,15 @@ import {
   LearnerProgressState,
   SimulationStep,
 } from "@/lib/types";
+import { AppIcon } from "@/components/AppIcon";
 
 type EnginePhase = "learn" | "play" | "assess" | "reward";
 
-const CYCLE_STEPS: { id: EnginePhase; label: string; emoji: string }[] = [
-  { id: "learn", label: "1. Learn", emoji: "💡" },
-  { id: "play", label: "2. Play & Code", emoji: "🧩" },
-  { id: "assess", label: "3. Quick Quiz", emoji: "❓" },
-  { id: "reward", label: "4. Reward & Unlock", emoji: "🎉" },
+const CYCLE_STEPS = [
+  { id: "learn" as const, label: "1. Learn", icon: LuLightbulb },
+  { id: "play" as const, label: "2. Play & Code", icon: LuPuzzle },
+  { id: "assess" as const, label: "3. Quick Quiz", icon: LuCircleHelp },
+  { id: "reward" as const, label: "4. Reward & Unlock", icon: LuTrophy },
 ];
 
 function VisualEngineInner() {
@@ -51,7 +81,6 @@ function VisualEngineInner() {
   const [challengePassed, setChallengePassed] = useState(false);
   const [showHint, setShowHint] = useState(false);
 
-  // Quiz & reward state
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [quizFeedback, setQuizFeedback] = useState<string>("");
   const [rewardResult, setRewardResult] = useState<{
@@ -74,7 +103,6 @@ function VisualEngineInner() {
     timersRef.current = [];
   };
 
-  // Fetch initial progress & saved blocks
   useEffect(() => {
     fetch("/api/kids/progress")
       .then((r) => r.json())
@@ -83,7 +111,8 @@ function VisualEngineInner() {
           setProgress(data.progress);
           const targetId =
             requestedLessonId &&
-            data.progress.unlockedLessonIds.includes(requestedLessonId)
+            (demoUnlockAll ||
+              data.progress.unlockedLessonIds.includes(requestedLessonId))
               ? requestedLessonId
               : KIDS_LESSONS[0].id;
           setSelectedLessonId(targetId);
@@ -97,9 +126,8 @@ function VisualEngineInner() {
       clearTimers();
       stopNarration();
     };
-  }, [requestedLessonId]);
+  }, [requestedLessonId, demoUnlockAll]);
 
-  // Reset stage when lesson changes
   useEffect(() => {
     clearTimers();
     setIsRunning(false);
@@ -235,7 +263,6 @@ function VisualEngineInner() {
     setQuizFeedback(lesson.quiz.explanation);
     speakNarration(lesson.quiz.explanation, audioEnabled);
 
-    // Submit to backend API for validation, reward allocation, and unlocking
     const res = await fetch("/api/kids/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -279,7 +306,7 @@ function VisualEngineInner() {
   const selectLesson = (targetId: string) => {
     const unlocked = progress?.unlockedLessonIds ?? ["seq-1"];
     if (!demoUnlockAll && !unlocked.includes(targetId)) {
-      const msg = "Complete the previous lesson first (or turn on Demo Unlock All)!";
+      const msg = "Complete the previous lesson first (or turn on Demo All Open)!";
       setLockNotice(msg);
       speakNarration(msg, audioEnabled);
       window.setTimeout(() => setLockNotice(null), 3000);
@@ -298,31 +325,36 @@ function VisualEngineInner() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50 via-sky-50 to-amber-50/60 pb-16">
+    <div className="min-h-screen bg-[#f7f7f7] pb-16">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        {/* Top Bar: Lesson Selector + Audio + Back */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-4 border-white bg-white p-4 shadow-md">
+        {/* Top Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#e5e5e5] bg-white p-4 shadow-xs">
           <div className="flex items-center gap-3">
             <Link
               href="/kids"
-              className="rounded-2xl bg-slate-100 px-3.5 py-2 text-xs font-black text-slate-700 hover:bg-slate-200"
+              className="duo-btn duo-white inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-black"
             >
-              ← Kids Home
+              <LuArrowLeft className="h-3.5 w-3.5" />
+              <span>Kids Home</span>
             </Link>
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-wider text-indigo-600">
-                Visual Learning Engine • Ages 4–8
-              </p>
-              <h1 className="text-lg font-black text-slate-900 sm:text-xl">
-                {lesson.challenge.characterEmoji} {lesson.title}{" "}
-                <span className="ml-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold uppercase text-indigo-700">
-                  {lesson.level}
-                </span>
-              </h1>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
+                <AppIcon name={lesson.challenge.characterEmoji} className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-wider text-indigo-600">
+                  Visual Learning Engine • Ages 4–8
+                </p>
+                <h1 className="text-lg font-black text-slate-900 sm:text-xl">
+                  {lesson.title}{" "}
+                  <span className="ml-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold uppercase text-indigo-700">
+                    {lesson.level}
+                  </span>
+                </h1>
+              </div>
             </div>
           </div>
 
-          {/* Lesson Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
             {KIDS_LESSONS.map((l) => {
               const unlocked = demoUnlockAll || unlockedIds.includes(l.id);
@@ -333,7 +365,7 @@ function VisualEngineInner() {
                   key={l.id}
                   type="button"
                   onClick={() => selectLesson(l.id)}
-                  className={`duo-btn rounded-2xl px-3 py-1.5 text-xs font-black ${
+                  className={`duo-btn inline-flex items-center gap-1 rounded-2xl px-3 py-1.5 text-xs font-black ${
                     active
                       ? "duo-purple"
                       : unlocked
@@ -341,38 +373,54 @@ function VisualEngineInner() {
                       : "cursor-not-allowed border-2 border-slate-200 bg-slate-100 text-slate-400"
                   }`}
                 >
-                  {done ? "⭐ " : !unlocked ? "🔒 " : ""}
-                  {l.order}. {l.concept}
+                  {done ? (
+                    <LuStar className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                  ) : !unlocked ? (
+                    <LuLock className="h-3.5 w-3.5" />
+                  ) : null}
+                  <span>
+                    {l.order}. {l.concept}
+                  </span>
                 </button>
               );
             })}
             <button
               type="button"
               onClick={() => setDemoUnlockAll((d) => !d)}
-              className={`duo-btn rounded-2xl px-3 py-1.5 text-xs font-black ${
+              className={`duo-btn inline-flex items-center gap-1 rounded-2xl px-3 py-1.5 text-xs font-black ${
                 demoUnlockAll ? "duo-gold" : "duo-white"
               }`}
-              title="Toggle prerequisite locks for demoing"
             >
-              {demoUnlockAll ? "🔓 Demo All Open" : "🔒 Locks On"}
+              {demoUnlockAll ? (
+                <LuLockOpen className="h-3.5 w-3.5" />
+              ) : (
+                <LuLock className="h-3.5 w-3.5" />
+              )}
+              <span>{demoUnlockAll ? "Demo All Open" : "Locks On"}</span>
             </button>
             <button
               type="button"
               onClick={() => setAudioEnabled((a) => !a)}
-              className="duo-btn duo-blue ml-1 rounded-2xl px-3 py-1.5 text-xs font-black"
+              aria-label="Toggle sound"
+              className="duo-btn duo-blue ml-1 rounded-2xl p-2"
             >
-              {audioEnabled ? "🔊" : "🔇"}
+              {audioEnabled ? (
+                <LuVolume2 className="h-4 w-4" />
+              ) : (
+                <LuVolumeX className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
 
         {lockNotice && (
-          <div className="mt-3 rounded-2xl bg-[#ffdfe0] px-4 py-2.5 text-center text-xs font-black text-[#ea2b2b]">
-            🔒 {lockNotice}
+          <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-[#ffdfe0] px-4 py-2.5 text-xs font-black text-[#ea2b2b]">
+            <LuLock className="h-4 w-4" />
+            <span>{lockNotice}</span>
           </div>
         )}
 
-        {/* Duolingo-style Thick Green Progress Bar + Stepper */}
+        {/* Duolingo Progress Bar + Stepper */}
         <div className="mt-5 rounded-3xl border-2 border-[#e5e5e5] bg-white p-4">
           <div className="flex items-center gap-3">
             <div className="relative h-4 flex-1 overflow-hidden rounded-full bg-slate-200">
@@ -393,11 +441,16 @@ function VisualEngineInner() {
               />
               <div className="absolute top-1 left-2 right-2 h-1 rounded-full bg-white/30" />
             </div>
-            <span className="text-sm font-black text-[#ff4b4b]">❤️❤️❤️❤️❤️</span>
+            <span className="inline-flex items-center gap-0.5 text-[#ff4b4b]">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <LuHeart key={i} className="h-4 w-4 fill-[#ff4b4b]" />
+              ))}
+            </span>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {CYCLE_STEPS.map((step) => {
+              const Icon = step.icon;
               const active = phase === step.id;
               const clickable =
                 step.id === "learn" ||
@@ -418,7 +471,7 @@ function VisualEngineInner() {
                       : "border-2 border-slate-100 bg-slate-50 text-slate-400"
                   }`}
                 >
-                  <span className="text-base">{step.emoji}</span>
+                  <Icon className="h-4 w-4" />
                   <span>{step.label}</span>
                 </button>
               );
@@ -428,7 +481,7 @@ function VisualEngineInner() {
 
         {/* PHASE 1: LEARN */}
         {phase === "learn" && (
-          <section className="mt-6 rounded-3xl border-4 border-white bg-white p-6 shadow-md sm:p-8">
+          <section className="mt-6 rounded-3xl border-2 border-[#e5e5e5] bg-white p-6 shadow-xs sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-900">
@@ -444,9 +497,10 @@ function VisualEngineInner() {
               <button
                 type="button"
                 onClick={() => speakNarration(lesson.narrationIntro, true)}
-                className="rounded-2xl bg-sky-500 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-sky-600"
+                className="duo-btn duo-blue inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-black"
               >
-                🔊 Read Aloud
+                <LuVolume2 className="h-4 w-4" />
+                <span>Read Aloud</span>
               </button>
             </div>
 
@@ -463,9 +517,10 @@ function VisualEngineInner() {
                     <button
                       type="button"
                       onClick={() => speakNarration(cs.narration, true)}
-                      className="text-xs font-black text-indigo-700 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-black text-indigo-700 hover:underline"
                     >
-                      🔊 Hear Card
+                      <LuVolume2 className="h-3.5 w-3.5" />
+                      <span>Hear Card</span>
                     </button>
                   </div>
                   <h3 className="mt-3 text-xl font-black text-slate-900">
@@ -485,9 +540,11 @@ function VisualEngineInner() {
                   setPhase("play");
                   speakNarration(lesson.challenge.narration, audioEnabled);
                 }}
-                className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-7 py-3.5 text-base font-black text-white shadow-md transition hover:opacity-95"
+                className="duo-btn duo-green inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-base font-black"
               >
-                Let&apos;s Play &amp; Code! 🧩 →
+                <LuPuzzle className="h-5 w-5" />
+                <span>Let&apos;s Play &amp; Code!</span>
+                <LuArrowRight className="h-5 w-5" />
               </button>
             </div>
           </section>
@@ -497,7 +554,7 @@ function VisualEngineInner() {
         {phase === "play" && (
           <section className="mt-6 grid gap-6 lg:grid-cols-12">
             {/* Left: Interactive Stage */}
-            <div className="rounded-3xl border-4 border-white bg-white p-5 shadow-md lg:col-span-5">
+            <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-5 shadow-xs lg:col-span-5">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-black text-slate-900">
@@ -510,20 +567,28 @@ function VisualEngineInner() {
                 <button
                   type="button"
                   onClick={() => speakNarration(lesson.challenge.narration, true)}
-                  className="shrink-0 rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-black text-sky-900"
+                  className="duo-btn duo-blue inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-black"
                 >
-                  🔊 Hear
+                  <LuVolume2 className="h-3.5 w-3.5" />
+                  <span>Hear</span>
                 </button>
               </div>
 
-              {/* Variable Magic Box Indicator (if lesson uses variables) */}
               {lesson.challenge.requireVariable && (
                 <div className="mt-3 flex items-center justify-between rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-3.5 py-2">
-                  <span className="text-xs font-black text-emerald-900">
-                    📦 Magic Box (myBox):
+                  <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-900">
+                    <LuBox className="h-4 w-4" />
+                    <span>Magic Box (myBox):</span>
                   </span>
-                  <span className="rounded-xl bg-white px-3 py-1 text-sm font-black text-emerald-800 shadow-xs">
-                    {magicBoxVal ?? "Empty"}
+                  <span className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1 text-xs font-black text-emerald-800 shadow-xs">
+                    {magicBoxVal ? (
+                      <>
+                        <LuStar className="h-4 w-4 fill-amber-400 text-amber-500" />
+                        <span>Star</span>
+                      </>
+                    ) : (
+                      "Empty"
+                    )}
                   </span>
                 </div>
               )}
@@ -552,54 +617,56 @@ function VisualEngineInner() {
                   return (
                     <div
                       key={gemKey}
-                      className={`relative flex aspect-square items-center justify-center rounded-2xl border-2 text-3xl transition-all ${
+                      className={`relative flex aspect-square items-center justify-center rounded-2xl border-2 transition-all ${
                         isObstacle
-                          ? "border-slate-300 bg-slate-300/80"
+                          ? "border-slate-300 bg-slate-300/80 text-slate-600"
                           : isGoal
-                          ? "border-amber-400 bg-amber-100/90"
-                          : "border-white/80 bg-white/80"
+                          ? "border-amber-400 bg-amber-100/90 text-amber-600"
+                          : "border-white/80 bg-white/80 text-slate-700"
                       }`}
                     >
-                      {isObstacle && <span aria-label="Rock obstacle">🪨</span>}
+                      {isObstacle && <LuMountain className="h-8 w-8" />}
                       {isGoal && !isChar && (
-                        <span aria-label="Goal">{lesson.challenge.goalEmoji}</span>
+                        <AppIcon name={lesson.challenge.goalEmoji} className="h-8 w-8" />
                       )}
-                      {hasGem && !isChar && <span aria-label="Gem">💎</span>}
+                      {hasGem && !isChar && (
+                        <LuGem className="h-7 w-7 text-sky-500" />
+                      )}
                       {isChar && (
                         <span
-                          className={`z-10 transition-transform ${
+                          className={`z-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md transition-transform ${
                             stageAction === "hop"
-                              ? "-translate-y-2 scale-125"
+                              ? "-translate-y-2 scale-115"
                               : stageAction === "sparkle"
-                              ? "scale-125"
+                              ? "scale-115"
                               : ""
                           }`}
-                          aria-label="Character"
                         >
-                          {lesson.challenge.characterEmoji}
+                          <AppIcon
+                            name={lesson.challenge.characterEmoji}
+                            className="h-7 w-7"
+                          />
                         </span>
                       )}
                       {isChar && stageAction === "sparkle" && (
-                        <span className="absolute -top-1 -right-1 text-xl">✨</span>
+                        <LuSparkles className="absolute -top-1 -right-1 h-5 w-5 text-amber-500" />
                       )}
                       {isChar && stageAction === "cheer" && (
-                        <span className="absolute -top-1 -right-1 text-xl">🎵</span>
+                        <LuMusic className="absolute -top-1 -right-1 h-5 w-5 text-violet-600" />
                       )}
                     </div>
                   );
                 })}
               </div>
 
-              {/* Instant Feedback Banner */}
               {feedback && (
                 <div
-                  className={`mt-4 rounded-2xl border-2 p-3 text-sm font-black ${
+                  className={`mt-4 rounded-2xl px-4 py-3 text-sm font-black ${
                     challengePassed
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                      : "border-amber-300 bg-amber-50 text-amber-900"
+                      ? "bg-[#d7ffb8] text-[#46a302]"
+                      : "bg-amber-50 text-amber-900 border-2 border-amber-200"
                   }`}
                 >
-                  {challengePassed ? "🌟 " : "🦊 "}
                   {feedback}
                 </div>
               )}
@@ -611,27 +678,30 @@ function VisualEngineInner() {
                     setPhase("assess");
                     speakNarration(lesson.quiz.narration, audioEnabled);
                   }}
-                  className="mt-4 w-full rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-3.5 text-base font-black text-white shadow-md transition hover:opacity-95"
+                  className="duo-btn duo-gold mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-base font-black"
                 >
-                  Awesome! Take Quick Quiz to Earn Stars ⭐ →
+                  <LuStar className="h-5 w-5 fill-current" />
+                  <span>Take Quick Quiz to Earn Stars</span>
+                  <LuArrowRight className="h-5 w-5" />
                 </button>
               )}
             </div>
 
             {/* Right: Block Palette + Program Rail */}
             <div className="flex flex-col gap-5 lg:col-span-7">
-              {/* Block Palette */}
-              <div className="rounded-3xl border-4 border-white bg-white p-5 shadow-md">
+              <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-5 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-black text-slate-900">
-                    🧱 1. Tap or Drag Blocks
+                  <h3 className="flex items-center gap-2 text-base font-black text-slate-900">
+                    <LuPuzzle className="h-5 w-5 text-indigo-600" />
+                    <span>1. Tap or Drag Blocks</span>
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowHint((h) => !h)}
-                    className="rounded-xl bg-amber-100 px-3 py-1 text-xs font-black text-amber-900 hover:bg-amber-200"
+                    className="duo-btn duo-gold inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-black"
                   >
-                    💡 {showHint ? "Hide Hint" : "Need a Hint?"}
+                    <LuLightbulb className="h-3.5 w-3.5" />
+                    <span>{showHint ? "Hide Hint" : "Need a Hint?"}</span>
                   </button>
                 </div>
 
@@ -655,7 +725,7 @@ function VisualEngineInner() {
                         onClick={() => addBlock(bType)}
                         className={`flex items-center gap-2 rounded-2xl border-b-4 px-4 py-3 text-sm font-black shadow-xs transition active:translate-y-0.5 ${def.color} ${def.borderColor}`}
                       >
-                        <span className="text-xl">{def.icon}</span>
+                        <AppIcon name={def.icon} className="h-5 w-5" />
                         <span>{def.shortLabel}</span>
                       </button>
                     );
@@ -663,7 +733,7 @@ function VisualEngineInner() {
                 </div>
               </div>
 
-              {/* Program Rail (Drop Zone) */}
+              {/* Program Rail */}
               <div
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
@@ -673,13 +743,14 @@ function VisualEngineInner() {
                     addBlock(dropped);
                   }
                 }}
-                className="flex-1 rounded-3xl border-4 border-dashed border-indigo-200 bg-white p-5 shadow-md"
+                className="flex-1 rounded-3xl border-4 border-dashed border-indigo-200 bg-white p-5 shadow-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-black text-slate-900">
-                    🚩 2. Your Block Program{" "}
+                  <h3 className="flex items-center gap-2 text-base font-black text-slate-900">
+                    <LuFlag className="h-5 w-5 text-amber-500" />
+                    <span>2. Your Block Program</span>
                     <span className="text-xs font-bold text-slate-500">
-                      ({blocks.length}/{lesson.challenge.maxBlocks} ideal blocks • auto-saved)
+                      ({blocks.length}/{lesson.challenge.maxBlocks} ideal • auto-saved)
                     </span>
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -687,39 +758,42 @@ function VisualEngineInner() {
                       type="button"
                       onClick={undoBlock}
                       disabled={isRunning || blocks.length === 0}
-                      className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-700 hover:bg-slate-200 disabled:opacity-40"
+                      className="duo-btn duo-white inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-black disabled:opacity-40"
                     >
-                      ↩ Undo
+                      <LuUndo2 className="h-3.5 w-3.5" />
+                      <span>Undo</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => resetStage(true)}
                       disabled={isRunning}
-                      className="rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-black text-rose-800 hover:bg-rose-200 disabled:opacity-40"
+                      className="duo-btn duo-red inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-black disabled:opacity-40"
                     >
-                      🗑️ Clear
+                      <LuTrash2 className="h-3.5 w-3.5" />
+                      <span>Clear</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleSaveAsProject}
                       disabled={blocks.length === 0}
-                      className="rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-900 hover:bg-emerald-200 disabled:opacity-40"
+                      className="duo-btn duo-blue inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-black disabled:opacity-40"
                     >
-                      💾 Save Project
+                      <LuSave className="h-3.5 w-3.5" />
+                      <span>Save Project</span>
                     </button>
                   </div>
                 </div>
 
                 {projectSavedToast && (
-                  <p className="mt-2 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-800">
-                    ✔ Saved to &ldquo;My Projects&rdquo; in Kids Mode!
+                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-800">
+                    <LuCheck className="h-3.5 w-3.5" />
+                    <span>Saved to &ldquo;My Projects&rdquo; in Kids Mode!</span>
                   </p>
                 )}
 
                 <div className="mt-4 flex min-h-28 flex-wrap items-center gap-2 rounded-2xl bg-slate-50 p-4">
-                  {/* Fixed Start Flag Block */}
                   <div className="flex items-center gap-1.5 rounded-2xl border-b-4 border-amber-600 bg-amber-400 px-3.5 py-2.5 text-sm font-black text-amber-950">
-                    <span>🚩</span>
+                    <LuFlag className="h-4 w-4" />
                     <span>Start</span>
                   </div>
 
@@ -741,33 +815,36 @@ function VisualEngineInner() {
                         className={`flex items-center gap-1.5 rounded-2xl border-b-4 px-3.5 py-2.5 text-sm font-black transition ${
                           def.color
                         } ${def.borderColor} ${
-                          runningThis ? "ring-4 ring-yellow-300 scale-110" : "hover:opacity-85"
+                          runningThis
+                            ? "scale-110 ring-4 ring-yellow-300"
+                            : "hover:opacity-85"
                         }`}
                       >
-                        <span>{def.icon}</span>
+                        <AppIcon name={def.icon} className="h-4 w-4" />
                         <span>{def.shortLabel}</span>
-                        <span className="ml-1 text-[10px] opacity-60">✕</span>
+                        <LuX className="ml-0.5 h-3.5 w-3.5 opacity-60" />
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Big Run / Restart Buttons */}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <button
                     type="button"
                     onClick={handleRun}
                     disabled={isRunning}
-                    className="flex-1 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 px-6 py-4 text-lg font-black text-white shadow-md transition hover:opacity-95 disabled:opacity-50"
+                    className="duo-btn duo-green flex flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-4 text-lg font-black disabled:opacity-50"
                   >
-                    {isRunning ? "Running... 🚀" : "▶ Run My Code!"}
+                    <LuPlay className="h-5 w-5 fill-current" />
+                    <span>{isRunning ? "Running..." : "Run My Code!"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => resetStage(false)}
-                    className="rounded-2xl border-2 border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-700 hover:bg-slate-50"
+                    className="duo-btn duo-white inline-flex items-center gap-1.5 rounded-2xl px-5 py-4 text-sm font-black"
                   >
-                    🔄 Restart Stage
+                    <LuRotateCcw className="h-4 w-4" />
+                    <span>Restart Stage</span>
                   </button>
                 </div>
               </div>
@@ -775,9 +852,9 @@ function VisualEngineInner() {
           </section>
         )}
 
-        {/* PHASE 3: ASSESS (Quick Visual Quiz) */}
+        {/* PHASE 3: ASSESS */}
         {phase === "assess" && (
-          <section className="mx-auto mt-6 max-w-2xl rounded-3xl border-4 border-white bg-white p-8 text-center shadow-md">
+          <section className="mx-auto mt-6 max-w-2xl rounded-3xl border-2 border-[#e5e5e5] bg-white p-8 text-center shadow-xs">
             <span className="rounded-full bg-violet-100 px-3.5 py-1 text-xs font-black text-violet-800">
               QUICK CHECK • {lesson.concept.toUpperCase()}
             </span>
@@ -793,18 +870,16 @@ function VisualEngineInner() {
                     key={opt.id}
                     type="button"
                     onClick={() => handleQuizChoice(opt.id, opt.isCorrect)}
-                    className={`flex flex-col items-center rounded-3xl border-4 p-6 transition ${
+                    className={`duo-btn flex flex-col items-center rounded-3xl p-6 ${
                       picked
                         ? opt.isCorrect
-                          ? "border-emerald-500 bg-emerald-50"
-                          : "border-rose-400 bg-rose-50"
-                        : "border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50"
+                          ? "duo-green"
+                          : "duo-red"
+                        : "duo-white"
                     }`}
                   >
-                    <span className="text-4xl">{opt.icon}</span>
-                    <span className="mt-3 text-base font-black text-slate-900">
-                      {opt.label}
-                    </span>
+                    <LuCircleHelp className="h-8 w-8 opacity-80" />
+                    <span className="mt-3 text-base font-black">{opt.label}</span>
                   </button>
                 );
               })}
@@ -812,7 +887,7 @@ function VisualEngineInner() {
 
             {quizFeedback && (
               <p className="mt-5 rounded-2xl bg-indigo-50 p-3.5 text-sm font-black text-indigo-900">
-                🦊 {quizFeedback}
+                {quizFeedback}
               </p>
             )}
           </section>
@@ -820,8 +895,10 @@ function VisualEngineInner() {
 
         {/* PHASE 4: REWARD & UNLOCK */}
         {phase === "reward" && rewardResult && (
-          <section className="mx-auto mt-6 max-w-2xl rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-amber-50 to-white p-8 text-center shadow-lg">
-            <div className="text-6xl">🎉⭐🎉</div>
+          <section className="mx-auto mt-6 max-w-2xl rounded-3xl border-2 border-[#ffc800] bg-gradient-to-b from-amber-50 to-white p-8 text-center shadow-lg">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[#ffc800] text-amber-950">
+              <LuTrophy className="h-9 w-9" />
+            </div>
             <h2 className="mt-3 text-3xl font-black text-slate-900">
               Lesson Complete!
             </h2>
@@ -830,15 +907,19 @@ function VisualEngineInner() {
             </p>
 
             {rewardResult.duplicatePrevented ? (
-              <div className="mt-5 rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 text-sm font-bold text-sky-900">
-                🛡️ Duplicate-Reward Protection Active: You already earned rewards for
-                this lesson — great replay practice!
+              <div className="mt-5 inline-flex items-center gap-2 rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 text-sm font-bold text-sky-900">
+                <LuShieldCheck className="h-5 w-5 shrink-0 text-sky-600" />
+                <span>
+                  Duplicate-Reward Protection Active: Already earned rewards for
+                  this lesson — great practice!
+                </span>
               </div>
             ) : (
               <div className="mt-6 grid grid-cols-3 gap-3">
                 <div className="rounded-2xl bg-amber-100 p-4">
-                  <p className="text-2xl font-black text-amber-900">
-                    +{rewardResult.stars} ⭐
+                  <p className="inline-flex items-center gap-1 text-2xl font-black text-amber-900">
+                    +{rewardResult.stars}
+                    <LuStar className="h-5 w-5 fill-amber-500 text-amber-500" />
                   </p>
                   <p className="text-xs font-extrabold text-amber-800">Stars</p>
                 </div>
@@ -848,18 +929,19 @@ function VisualEngineInner() {
                   </p>
                   <p className="text-xs font-extrabold text-indigo-800">Experience</p>
                 </div>
-                <div className="rounded-2xl bg-yellow-100 p-4">
-                  <p className="text-2xl font-black text-yellow-900">
-                    +{rewardResult.coins} 🪙
+                <div className="rounded-2xl bg-sky-100 p-4">
+                  <p className="inline-flex items-center gap-1 text-2xl font-black text-sky-900">
+                    +{rewardResult.coins}
+                    <LuGem className="h-5 w-5 text-sky-600" />
                   </p>
-                  <p className="text-xs font-extrabold text-yellow-800">Coins</p>
+                  <p className="text-xs font-extrabold text-sky-800">Gems</p>
                 </div>
               </div>
             )}
 
             {rewardResult.badge && (
               <div className="mt-4 inline-flex items-center gap-2 rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-900">
-                <span className="text-2xl">{rewardResult.badge.icon}</span>
+                <AppIcon name={rewardResult.badge.icon} className="h-5 w-5 text-emerald-700" />
                 <span>New Badge Unlocked: {rewardResult.badge.name}!</span>
               </div>
             )}
@@ -869,22 +951,25 @@ function VisualEngineInner() {
                 <button
                   type="button"
                   onClick={() => selectLesson(rewardResult.unlockedLessonId!)}
-                  className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-black text-white shadow-md hover:opacity-95"
+                  className="duo-btn duo-green inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-black"
                 >
-                  🔓 Start Next Unlocked Lesson →
+                  <LuLockOpen className="h-4 w-4" />
+                  <span>Start Next Unlocked Lesson</span>
+                  <LuArrowRight className="h-4 w-4" />
                 </button>
               )}
               <Link
                 href="/guardian"
-                className="rounded-2xl border-2 border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-800 hover:bg-slate-50"
+                className="duo-btn duo-white inline-flex items-center gap-1.5 rounded-2xl px-5 py-3 text-sm font-black"
               >
-                👨‍👩‍👧 View in Guardian Report
+                <LuUsers className="h-4 w-4" />
+                <span>Guardian Report</span>
               </Link>
               <Link
                 href="/kids"
-                className="rounded-2xl bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-300"
+                className="duo-btn duo-gold rounded-2xl px-5 py-3 text-sm font-black"
               >
-                🦊 Back to Kids Mode
+                Back to Kids Mode
               </Link>
             </div>
           </section>
@@ -907,4 +992,3 @@ export default function KidsEnginePage() {
     </Suspense>
   );
 }
-

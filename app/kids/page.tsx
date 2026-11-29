@@ -2,10 +2,37 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  LuArrowRight,
+  LuAward,
+  LuBookOpen,
+  LuCrown,
+  LuFlame,
+  LuGamepad2,
+  LuGem,
+  LuGift,
+  LuHeart,
+  LuLightbulb,
+  LuLock,
+  LuMap,
+  LuPalette,
+  LuPawPrint,
+  LuPuzzle,
+  LuRocket,
+  LuSmile,
+  LuSparkles,
+  LuStar,
+  LuTrophy,
+  LuVolume2,
+  LuVolumeX,
+  LuWand,
+  LuZap,
+} from "react-icons/lu";
 import { INTEREST_OPTIONS, KIDS_LESSONS } from "@/lib/kidsCurriculum";
 import { speakNarration, stopNarration } from "@/lib/narration";
 import { playPopSound } from "@/lib/sounds";
 import { KidsInterest, LearnerProgressState, ProficiencyLevel } from "@/lib/types";
+import { AppIcon } from "@/components/AppIcon";
 import KidsConceptCards from "@/components/KidsConceptCards";
 import PlayableKidsGames from "@/components/PlayableKidsGames";
 
@@ -17,52 +44,46 @@ type KidsSection =
   | "rewards"
   | "achievements";
 
-const SECTION_TABS: {
-  id: KidsSection;
-  label: string;
-  emoji: string;
-  activeCls: string;
-  narration: string;
-}[] = [
+const SECTION_TABS = [
   {
-    id: "adventures",
+    id: "adventures" as const,
     label: "My Adventures",
-    emoji: "🗺️",
+    icon: LuMap,
     activeCls: "duo-green",
     narration: "Welcome to your Adventure Path! Tap the glowing green circle to start!",
   },
   {
-    id: "play",
+    id: "play" as const,
     label: "Play Games",
-    emoji: "🎮",
+    icon: LuGamepad2,
     activeCls: "duo-blue",
     narration: "Game time! Pick any playable coding game to earn bonus XP!",
   },
   {
-    id: "learn",
+    id: "learn" as const,
     label: "Learn",
-    emoji: "💡",
+    icon: LuLightbulb,
     activeCls: "duo-purple",
     narration: "Tap the picture cards to see how variables, loops, and rules work!",
   },
   {
-    id: "projects",
+    id: "projects" as const,
     label: "My Projects",
-    emoji: "🎨",
+    icon: LuPalette,
     activeCls: "duo-gold",
     narration: "Look at all the awesome block creations you saved!",
   },
   {
-    id: "rewards",
+    id: "rewards" as const,
     label: "My Rewards",
-    emoji: "🎁",
+    icon: LuGift,
     activeCls: "duo-red",
     narration: "Use your shiny gems to dress up Pip the Fox!",
   },
   {
-    id: "achievements",
+    id: "achievements" as const,
     label: "Achievements",
-    emoji: "🏆",
+    icon: LuTrophy,
     activeCls: "duo-gold",
     narration: "Woohoo! Check out your badges, stars, and streak!",
   },
@@ -71,21 +92,20 @@ const SECTION_TABS: {
 const LEVEL_OPTIONS: {
   id: ProficiencyLevel;
   label: string;
-  stars: string;
+  starCount: number;
 }[] = [
-  { id: "beginner", label: "Beginner", stars: "⭐" },
-  { id: "intermediate", label: "Intermediate", stars: "⭐⭐" },
-  { id: "expert", label: "Expert", stars: "⭐⭐⭐" },
+  { id: "beginner", label: "Beginner", starCount: 1 },
+  { id: "intermediate", label: "Intermediate", starCount: 2 },
+  { id: "expert", label: "Expert", starCount: 3 },
 ];
 
 const PIP_HATS = [
-  { id: "none", label: "Classic Pip", emoji: "🦊", hat: "", cost: 0 },
-  { id: "crown", label: "Royal Crown", emoji: "👑", hat: "👑", cost: 20 },
-  { id: "astro", label: "Space Helmet", emoji: "🚀", hat: "🧑‍🚀", cost: 35 },
-  { id: "wizard", label: "Code Wizard", emoji: "🎩", hat: "🎩", cost: 50 },
+  { id: "none", label: "Classic Pip", icon: LuPawPrint, cost: 0 },
+  { id: "crown", label: "Royal Crown", icon: LuCrown, cost: 20 },
+  { id: "astro", label: "Space Helmet", icon: LuRocket, cost: 35 },
+  { id: "wizard", label: "Code Wizard", icon: LuWand, cost: 50 },
 ];
 
-// Duolingo S-curve horizontal offsets for path nodes
 const PATH_OFFSETS = [
   "translate-x-0",
   "-translate-x-10 sm:-translate-x-16",
@@ -107,7 +127,7 @@ const DEFAULT_PROGRESS: LearnerProgressState = {
     {
       id: "badge-welcome",
       name: "First Spark",
-      icon: "🌟",
+      icon: "star",
       earnedAt: "",
     },
   ],
@@ -120,7 +140,7 @@ const DEFAULT_PROGRESS: LearnerProgressState = {
       title: "Pip's Happy Dance",
       blocks: ["move_right", "jump", "sparkle", "sound"],
       createdAt: "",
-      emoji: "🦊",
+      emoji: "fox",
     },
   ],
 };
@@ -153,9 +173,8 @@ export default function KidsDashboardPage() {
   };
 
   const handleLevelChange = async (level: ProficiencyLevel) => {
-    if (!progress) return;
     playPopSound(audioEnabled);
-    setProgress({ ...progress, level });
+    setProgress((prev) => ({ ...prev, level }));
     say(`Switched to ${level} level!`);
     await fetch("/api/kids/progress", {
       method: "POST",
@@ -165,14 +184,13 @@ export default function KidsDashboardPage() {
   };
 
   const toggleInterest = async (interest: KidsInterest) => {
-    if (!progress) return;
     playPopSound(audioEnabled);
     const exists = progress.selectedInterests.includes(interest);
     const next = exists
       ? progress.selectedInterests.filter((i) => i !== interest)
       : [...progress.selectedInterests, interest];
     const safeNext: KidsInterest[] = next.length > 0 ? next : [interest];
-    setProgress({ ...progress, selectedInterests: safeNext });
+    setProgress((prev) => ({ ...prev, selectedInterests: safeNext }));
     await fetch("/api/kids/progress", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -182,27 +200,27 @@ export default function KidsDashboardPage() {
 
   const handleEarnGameXp = (xpGain: number, coinGain: number) => {
     setGamesWonToday((g) => g + 1);
-    setProgress((prev) =>
-      prev
-        ? { ...prev, xp: prev.xp + xpGain, coins: prev.coins + coinGain }
-        : prev
-    );
+    setProgress((prev) => ({
+      ...prev,
+      xp: prev.xp + xpGain,
+      coins: prev.coins + coinGain,
+    }));
     say(`Woohoo! You won the mini-game and earned ${xpGain} XP!`);
   };
 
-  const level = progress?.level ?? "beginner";
-  const selectedInterests = progress?.selectedInterests ?? ["space", "animals"];
-  const unlockedIds = progress?.unlockedLessonIds ?? ["seq-1"];
-  const completedMap = progress?.completedLessons ?? {};
+  const level = progress.level;
+  const selectedInterests = progress.selectedInterests;
+  const unlockedIds = progress.unlockedLessonIds;
+  const completedMap = progress.completedLessons;
   const activeHatObj = PIP_HATS.find((h) => h.id === selectedHat) ?? PIP_HATS[0];
+  const ActiveHatIcon = activeHatObj.icon;
 
-  // Determine the next active lesson node on the path
   const nextActiveLessonId =
     KIDS_LESSONS.find(
       (l) => unlockedIds.includes(l.id) && !completedMap[l.id]
     )?.id ?? KIDS_LESSONS[0].id;
 
-  const dailyXpProgress = Math.min(100, Math.round(((progress?.xp ?? 40) / 100) * 100));
+  const dailyXpProgress = Math.min(100, Math.round((progress.xp / 100) * 100));
 
   return (
     <div
@@ -214,32 +232,36 @@ export default function KidsDashboardPage() {
         {/* Duolingo-style Top Gamification HUD */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#e5e5e5] bg-white px-5 py-3.5 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#58cc02] text-2xl shadow-[0_3px_0_#46a302]">
-              👧🏽
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#58cc02] text-white shadow-[0_3px_0_#46a302]">
+              <LuSmile className="h-7 w-7" />
             </div>
             <div>
               <p className="text-[11px] font-black uppercase tracking-wider text-[#58cc02]">
                 Kids Mode • Ages 4–8
               </p>
               <h1 className="text-xl font-black text-[#3c3c3c]">
-                {progress?.learnerName ?? "Maya"}&apos;s Path
+                {progress.learnerName}&apos;s Path
               </h1>
             </div>
           </div>
 
-          {/* Streak / Gems / Hearts */}
+          {/* Streak / Gems / Stars / Hearts */}
           <div className="flex flex-wrap items-center gap-4 text-sm font-black">
-            <span className="flex items-center gap-1 text-[#ff9600]">
-              🔥 {progress?.streakDays ?? 4}
+            <span className="inline-flex items-center gap-1 text-[#ff9600]">
+              <LuFlame className="h-4 w-4 fill-[#ff9600]" />
+              <span>{progress.streakDays}</span>
             </span>
-            <span className="flex items-center gap-1 text-[#1cb0f6]">
-              💎 {progress?.coins ?? 25}
+            <span className="inline-flex items-center gap-1 text-[#1cb0f6]">
+              <LuGem className="h-4 w-4" />
+              <span>{progress.coins}</span>
             </span>
-            <span className="flex items-center gap-1 text-[#ffc800]">
-              ⭐ {progress?.stars ?? 3}
+            <span className="inline-flex items-center gap-1 text-[#ffc800]">
+              <LuStar className="h-4 w-4 fill-[#ffc800]" />
+              <span>{progress.stars}</span>
             </span>
-            <span className="flex items-center gap-1 text-[#ff4b4b]">
-              ❤️ 5
+            <span className="inline-flex items-center gap-1 text-[#ff4b4b]">
+              <LuHeart className="h-4 w-4 fill-[#ff4b4b]" />
+              <span>5</span>
             </span>
           </div>
 
@@ -248,9 +270,10 @@ export default function KidsDashboardPage() {
             <button
               type="button"
               onClick={() => speakNarration(pipMessage, true)}
-              className="duo-btn duo-blue rounded-xl px-3 py-1.5 text-xs font-black"
+              className="duo-btn duo-blue inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
             >
-              🔊 Replay
+              <LuVolume2 className="h-3.5 w-3.5" />
+              <span>Replay</span>
             </button>
             <button
               type="button"
@@ -259,16 +282,22 @@ export default function KidsDashboardPage() {
                 setAudioEnabled(next);
                 if (!next) stopNarration();
               }}
-              className="duo-btn duo-white rounded-xl px-3 py-1.5 text-xs font-black"
+              className="duo-btn duo-white inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
             >
-              {audioEnabled ? "🔈 On" : "🔇 Off"}
+              {audioEnabled ? (
+                <LuVolume2 className="h-3.5 w-3.5" />
+              ) : (
+                <LuVolumeX className="h-3.5 w-3.5" />
+              )}
+              <span>{audioEnabled ? "On" : "Off"}</span>
             </button>
             <button
               type="button"
               onClick={() => setReducedMotion((r) => !r)}
-              className="duo-btn duo-white rounded-xl px-3 py-1.5 text-xs font-black"
+              className="duo-btn duo-white inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
             >
-              {reducedMotion ? "🧘 Calm" : "✨ Motion"}
+              <LuSparkles className="h-3.5 w-3.5" />
+              <span>{reducedMotion ? "Calm" : "Motion"}</span>
             </button>
           </div>
         </div>
@@ -279,6 +308,7 @@ export default function KidsDashboardPage() {
           className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6"
         >
           {SECTION_TABS.map((tab) => {
+            const Icon = tab.icon;
             const active = activeSection === tab.id;
             return (
               <button
@@ -293,7 +323,7 @@ export default function KidsDashboardPage() {
                   active ? tab.activeCls : "duo-white"
                 }`}
               >
-                <span className="text-xl">{tab.emoji}</span>
+                <Icon className="h-4 w-4" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -305,9 +335,7 @@ export default function KidsDashboardPage() {
           {/* 1. MY ADVENTURES — DUOLINGO WINDING SKILL PATH */}
           {activeSection === "adventures" && (
             <div className="grid gap-6 lg:grid-cols-12">
-              {/* Left/Center: Unit Banner + Winding Path */}
               <div className="lg:col-span-8">
-                {/* Iconic Duolingo Unit Header Banner */}
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-[#58cc02] p-5 text-white shadow-[0_5px_0_#46a302]">
                   <div>
                     <p className="text-xs font-extrabold uppercase tracking-widest text-white/85">
@@ -322,9 +350,10 @@ export default function KidsDashboardPage() {
                   </div>
                   <Link
                     href={`/kids/engine?lesson=${nextActiveLessonId}`}
-                    className="duo-btn duo-white rounded-2xl px-4 py-2.5 text-xs font-black text-[#58cc02]"
+                    className="duo-btn duo-white inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-black text-[#58cc02]"
                   >
-                    📖 GUIDEBOOK
+                    <LuBookOpen className="h-4 w-4" />
+                    <span>GUIDEBOOK</span>
                   </Link>
                 </div>
 
@@ -342,7 +371,6 @@ export default function KidsDashboardPage() {
                         key={lesson.id}
                         className={`relative flex flex-col items-center ${offsetCls}`}
                       >
-                        {/* Floating Duolingo "START" Bubble on Active Node */}
                         {isCurrent && (
                           <div className="animate-bounce-gentle mb-2 rounded-xl border-2 border-[#e5e5e5] bg-white px-3.5 py-1 text-xs font-black uppercase tracking-wider text-[#58cc02] shadow-sm">
                             START
@@ -353,7 +381,7 @@ export default function KidsDashboardPage() {
                           <Link
                             href={`/kids/engine?lesson=${lesson.id}`}
                             onClick={() => playPopSound(audioEnabled)}
-                            className={`duo-btn relative flex h-24 w-24 items-center justify-center rounded-full text-4xl ${
+                            className={`duo-btn relative flex h-24 w-24 items-center justify-center rounded-full ${
                               isCompleted
                                 ? "duo-gold"
                                 : isCurrent
@@ -361,10 +389,15 @@ export default function KidsDashboardPage() {
                                 : "duo-blue"
                             }`}
                           >
-                            <span>{lesson.challenge.characterEmoji}</span>
+                            <AppIcon
+                              name={lesson.challenge.characterEmoji}
+                              className="h-10 w-10"
+                            />
                             {isCompleted && (
-                              <span className="absolute -bottom-2 rounded-full bg-white px-2 py-0.5 text-xs font-black text-amber-500 shadow-xs">
-                                ⭐⭐⭐
+                              <span className="absolute -bottom-2 inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-amber-500 shadow-xs">
+                                <LuStar className="h-3 w-3 fill-amber-400" />
+                                <LuStar className="h-3 w-3 fill-amber-400" />
+                                <LuStar className="h-3 w-3 fill-amber-400" />
                               </span>
                             )}
                           </Link>
@@ -376,13 +409,12 @@ export default function KidsDashboardPage() {
                                 "Complete the green circle above first to unlock this step!"
                               )
                             }
-                            className="flex h-24 w-24 items-center justify-center rounded-full bg-[#e5e5e5] text-3xl text-[#afafaf] shadow-[0_6px_0_#cfcfcf]"
+                            className="flex h-24 w-24 items-center justify-center rounded-full bg-[#e5e5e5] text-[#afafaf] shadow-[0_6px_0_#cfcfcf]"
                           >
-                            🔒
+                            <LuLock className="h-8 w-8" />
                           </button>
                         )}
 
-                        {/* Node Label Pill */}
                         <div className="mt-3 text-center">
                           <p className="text-sm font-black text-[#3c3c3c]">
                             {lesson.title}
@@ -392,8 +424,9 @@ export default function KidsDashboardPage() {
                               {lesson.concept}
                             </span>
                             {matchesInterest && (
-                              <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-black text-pink-700">
-                                ★ Favorite
+                              <span className="inline-flex items-center gap-0.5 rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-black text-pink-700">
+                                <LuStar className="h-2.5 w-2.5 fill-pink-600" />
+                                <span>Favorite</span>
                               </span>
                             )}
                           </div>
@@ -402,7 +435,6 @@ export default function KidsDashboardPage() {
                     );
                   })}
 
-                  {/* Treasure Chest at End of Unit */}
                   <button
                     type="button"
                     onClick={() => {
@@ -410,28 +442,28 @@ export default function KidsDashboardPage() {
                       setActiveSection("play");
                       say("Bonus Chest! Play a fun mini-game to earn extra XP!");
                     }}
-                    className="duo-btn duo-purple mt-2 flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-black"
+                    className="duo-btn duo-purple mt-2 inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-black"
                   >
-                    <span className="text-2xl">🎁</span>
+                    <LuGift className="h-5 w-5" />
                     <span>Bonus Mini-Game Chest!</span>
                   </button>
                 </div>
               </div>
 
-              {/* Right Sidebar: Pip Companion + Daily Quests + Level & Interests */}
+              {/* Right Sidebar */}
               <div className="space-y-5 lg:col-span-4">
-                {/* Pip Companion Speech Card */}
+                {/* Pip Companion Card */}
                 <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-5">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => say(pipMessage)}
-                      className="animate-float-slow relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#ff9600] text-4xl shadow-[0_4px_0_#cc7800]"
+                      className="animate-float-slow relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#ff9600] text-white shadow-[0_4px_0_#cc7800]"
                     >
-                      <span>🦊</span>
-                      {activeHatObj.hat && (
-                        <span className="absolute -top-3 text-xl">
-                          {activeHatObj.hat}
+                      <LuPawPrint className="h-8 w-8" />
+                      {selectedHat !== "none" && (
+                        <span className="absolute -top-2.5 -right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-white text-amber-500 shadow-xs">
+                          <ActiveHatIcon className="h-4 w-4" />
                         </span>
                       )}
                     </button>
@@ -446,22 +478,26 @@ export default function KidsDashboardPage() {
                   </div>
                 </div>
 
-                {/* Duolingo-style Daily Quests Card */}
+                {/* Daily Quests */}
                 <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-5">
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-black text-[#3c3c3c]">
                       Daily Quests
                     </h3>
-                    <span className="text-xs font-black text-[#1cb0f6]">
-                      ⚡ ACTIVE
+                    <span className="inline-flex items-center gap-1 text-xs font-black text-[#1cb0f6]">
+                      <LuZap className="h-3.5 w-3.5" />
+                      <span>ACTIVE</span>
                     </span>
                   </div>
 
                   <div className="mt-4 space-y-4">
                     <div>
                       <div className="flex justify-between text-xs font-black text-slate-700">
-                        <span>⚡ Earn 100 XP</span>
-                        <span>{progress?.xp ?? 40}/100</span>
+                        <span className="inline-flex items-center gap-1">
+                          <LuZap className="h-3.5 w-3.5 text-amber-500" />
+                          <span>Earn 100 XP</span>
+                        </span>
+                        <span>{progress.xp}/100</span>
                       </div>
                       <div className="mt-1.5 h-3.5 overflow-hidden rounded-full bg-slate-200">
                         <div
@@ -473,7 +509,10 @@ export default function KidsDashboardPage() {
 
                     <div>
                       <div className="flex justify-between text-xs font-black text-slate-700">
-                        <span>🎮 Win 1 Coding Game</span>
+                        <span className="inline-flex items-center gap-1">
+                          <LuGamepad2 className="h-3.5 w-3.5 text-[#58cc02]" />
+                          <span>Win 1 Coding Game</span>
+                        </span>
                         <span>{Math.min(1, gamesWonToday)}/1</span>
                       </div>
                       <div className="mt-1.5 h-3.5 overflow-hidden rounded-full bg-slate-200">
@@ -486,7 +525,7 @@ export default function KidsDashboardPage() {
                   </div>
                 </div>
 
-                {/* Simplified Level Picker */}
+                {/* Level Picker */}
                 <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-5">
                   <h3 className="text-sm font-black text-[#3c3c3c]">
                     Proficiency Level
@@ -497,12 +536,16 @@ export default function KidsDashboardPage() {
                         key={opt.id}
                         type="button"
                         onClick={() => handleLevelChange(opt.id)}
-                        className={`duo-btn rounded-2xl py-2.5 text-center text-xs font-black ${
+                        className={`duo-btn flex flex-col items-center rounded-2xl py-2.5 text-center text-xs font-black ${
                           level === opt.id ? "duo-gold" : "duo-white"
                         }`}
                       >
-                        <div className="text-sm">{opt.stars}</div>
-                        <div className="mt-0.5">{opt.label}</div>
+                        <div className="flex items-center gap-0.5 text-amber-500">
+                          {Array.from({ length: opt.starCount }).map((_, i) => (
+                            <LuStar key={i} className="h-3.5 w-3.5 fill-current" />
+                          ))}
+                        </div>
+                        <div className="mt-1">{opt.label}</div>
                       </button>
                     ))}
                   </div>
@@ -521,11 +564,12 @@ export default function KidsDashboardPage() {
                           key={item.id}
                           type="button"
                           onClick={() => toggleInterest(item.id)}
-                          className={`duo-btn rounded-xl px-3 py-1.5 text-xs font-black ${
+                          className={`duo-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black ${
                             selected ? "duo-blue" : "duo-white"
                           }`}
                         >
-                          {item.emoji} {item.label}
+                          <AppIcon name={item.id} className="h-3.5 w-3.5" />
+                          <span>{item.label}</span>
                         </button>
                       );
                     })}
@@ -535,7 +579,7 @@ export default function KidsDashboardPage() {
             </div>
           )}
 
-          {/* 2. PLAY GAMES — 3 PLAYABLE MVP MINI-GAMES */}
+          {/* 2. PLAY GAMES */}
           {activeSection === "play" && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-[#1cb0f6] p-5 text-white shadow-[0_5px_0_#1899d6]">
@@ -549,9 +593,11 @@ export default function KidsDashboardPage() {
                 </div>
                 <Link
                   href="/kids/engine"
-                  className="duo-btn duo-white rounded-2xl px-4 py-2.5 text-xs font-black text-[#1cb0f6]"
+                  className="duo-btn duo-white inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-black text-[#1cb0f6]"
                 >
-                  🧩 Open Block Maze Studio →
+                  <LuPuzzle className="h-4 w-4" />
+                  <span>Open Block Maze Studio</span>
+                  <LuArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <PlayableKidsGames
@@ -573,8 +619,9 @@ export default function KidsDashboardPage() {
           {activeSection === "projects" && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-2xl font-black text-[#3c3c3c]">
-                  🎨 My Saved Block Creations
+                <h2 className="flex items-center gap-2 text-2xl font-black text-[#3c3c3c]">
+                  <LuPalette className="h-6 w-6 text-emerald-600" />
+                  <span>My Saved Block Creations</span>
                 </h2>
                 <Link
                   href="/kids/engine"
@@ -584,14 +631,14 @@ export default function KidsDashboardPage() {
                 </Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {(progress?.projects ?? []).map((proj) => (
+                {progress.projects.map((proj) => (
                   <div
                     key={proj.id}
                     className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-5"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d7ffb8] text-3xl">
-                        {proj.emoji}
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d7ffb8] text-[#46a302]">
+                        <AppIcon name={proj.emoji} className="h-7 w-7" />
                       </span>
                       <div>
                         <h3 className="text-lg font-black text-[#3c3c3c]">
@@ -622,17 +669,20 @@ export default function KidsDashboardPage() {
           {activeSection === "rewards" && (
             <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-2xl font-black text-[#3c3c3c]">
-                  🎁 Pip&apos;s Gem Shop
+                <h2 className="flex items-center gap-2 text-2xl font-black text-[#3c3c3c]">
+                  <LuGift className="h-6 w-6 text-violet-600" />
+                  <span>Pip&apos;s Gem Shop</span>
                 </h2>
-                <span className="rounded-2xl bg-sky-100 px-4 py-2 text-sm font-black text-[#1cb0f6]">
-                  💎 {progress?.coins ?? 25} Gems
+                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-sky-100 px-4 py-2 text-sm font-black text-[#1cb0f6]">
+                  <LuGem className="h-4 w-4" />
+                  <span>{progress.coins} Gems</span>
                 </span>
               </div>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {PIP_HATS.map((hat) => {
+                  const Icon = hat.icon;
                   const active = selectedHat === hat.id;
-                  const affordable = (progress?.coins ?? 25) >= hat.cost;
+                  const affordable = progress.coins >= hat.cost;
                   return (
                     <button
                       key={hat.id}
@@ -650,10 +700,17 @@ export default function KidsDashboardPage() {
                         active ? "duo-purple" : "duo-white"
                       }`}
                     >
-                      <span className="text-5xl">{hat.emoji}</span>
+                      <Icon className="h-10 w-10" />
                       <span className="mt-3 text-base font-black">{hat.label}</span>
-                      <span className="mt-1 text-xs font-extrabold opacity-80">
-                        {hat.cost === 0 ? "Equipped Free" : `💎 ${hat.cost} Gems`}
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-extrabold opacity-80">
+                        {hat.cost === 0 ? (
+                          "Equipped Free"
+                        ) : (
+                          <>
+                            <LuGem className="h-3.5 w-3.5" />
+                            <span>{hat.cost} Gems</span>
+                          </>
+                        )}
                       </span>
                     </button>
                   );
@@ -666,14 +723,19 @@ export default function KidsDashboardPage() {
           {activeSection === "achievements" && (
             <div className="grid gap-6 md:grid-cols-2">
               <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-6">
-                <h2 className="text-xl font-black text-[#3c3c3c]">🏅 Badges</h2>
+                <h2 className="flex items-center gap-2 text-xl font-black text-[#3c3c3c]">
+                  <LuAward className="h-6 w-6 text-amber-500" />
+                  <span>Badges</span>
+                </h2>
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  {(progress?.badges ?? []).map((b) => (
+                  {progress.badges.map((b) => (
                     <div
                       key={b.id}
                       className="flex items-center gap-3 rounded-2xl border-2 border-[#ffc800]/50 bg-amber-50 p-3.5"
                     >
-                      <span className="text-3xl">{b.icon}</span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-200 text-amber-800">
+                        <AppIcon name={b.icon} className="h-5 w-5" />
+                      </span>
                       <div>
                         <p className="text-sm font-black text-[#3c3c3c]">{b.name}</p>
                         <p className="text-[11px] font-bold text-amber-700">Unlocked</p>
@@ -683,19 +745,20 @@ export default function KidsDashboardPage() {
                 </div>
               </div>
               <div className="rounded-3xl border-2 border-[#e5e5e5] bg-white p-6">
-                <h2 className="text-xl font-black text-[#3c3c3c]">
-                  🔥 Stats Overview
+                <h2 className="flex items-center gap-2 text-xl font-black text-[#3c3c3c]">
+                  <LuFlame className="h-6 w-6 text-[#ff9600]" />
+                  <span>Stats Overview</span>
                 </h2>
                 <div className="mt-4 grid grid-cols-3 gap-3 text-center">
                   <div className="rounded-2xl bg-orange-50 p-4">
                     <p className="text-3xl font-black text-[#ff9600]">
-                      {progress?.streakDays ?? 4}
+                      {progress.streakDays}
                     </p>
                     <p className="mt-1 text-xs font-black text-orange-900">Streak</p>
                   </div>
                   <div className="rounded-2xl bg-amber-50 p-4">
                     <p className="text-3xl font-black text-[#ffc800]">
-                      {progress?.stars ?? 3}
+                      {progress.stars}
                     </p>
                     <p className="mt-1 text-xs font-black text-amber-900">Stars</p>
                   </div>

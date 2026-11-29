@@ -1,6 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import {
+  LuApple,
+  LuArrowRight,
+  LuBox,
+  LuCircleHelp,
+  LuCloudRain,
+  LuGlasses,
+  LuMountain,
+  LuPawPrint,
+  LuRepeat,
+  LuRocket,
+  LuSparkles,
+  LuStar,
+  LuSun,
+  LuUmbrella,
+  LuVolume2,
+  LuZap,
+} from "react-icons/lu";
 import { speakNarration } from "@/lib/narration";
 
 interface Props {
@@ -9,19 +27,16 @@ interface Props {
 }
 
 const BOX_ITEMS = [
-  { id: "star", emoji: "⭐", label: "Star" },
-  { id: "apple", emoji: "🍎", label: "Apple" },
-  { id: "rocket", emoji: "🚀", label: "Rocket" },
-  { id: "dino", emoji: "🦕", label: "Dino" },
+  { id: "star", label: "Star", icon: LuStar, color: "text-amber-500" },
+  { id: "apple", label: "Apple", icon: LuApple, color: "text-rose-500" },
+  { id: "rocket", label: "Rocket", icon: LuRocket, color: "text-indigo-500" },
+  { id: "dino", label: "Dino", icon: LuMountain, color: "text-emerald-600" },
 ];
 
 export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Props) {
-  // Interactive Variable Box state
   const [boxValue, setBoxValue] = useState(BOX_ITEMS[0]);
-  // Interactive Loop counter state
   const [loopCount, setLoopCount] = useState(3);
   const [hopTrigger, setHopTrigger] = useState(0);
-  // Interactive Condition state
   const [isRaining, setIsRaining] = useState(true);
 
   const speak = (text: string) => {
@@ -29,10 +44,12 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
     speakNarration(text, audioEnabled);
   };
 
+  const ActiveBoxIcon = boxValue.icon;
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {/* Card 1: Variable as a Container */}
-      <div className="rounded-3xl border-4 border-emerald-200 bg-white p-6 shadow-md">
+      <div className="rounded-3xl border-2 border-emerald-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
             CONCEPT 1 • VARIABLE
@@ -41,62 +58,64 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
             type="button"
             onClick={() =>
               speak(
-                `A variable is like a magic box with a name! Right now, myBox holds a ${boxValue.label}. Tap another toy to swap what is inside!`
+                `A variable is like a magic box with a name! Right now, myBox holds a ${boxValue.label}. Tap another item to swap what is inside!`
               )
             }
-            className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+            className="duo-btn duo-green inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
           >
-            🔊 Listen
+            <LuVolume2 className="h-3.5 w-3.5" />
+            <span>Listen</span>
           </button>
         </div>
 
-        <h3 className="mt-3 text-xl font-black text-slate-900">
-          Variable = Magic Box 📦
+        <h3 className="mt-3 flex items-center gap-2 text-xl font-black text-slate-900">
+          <LuBox className="h-6 w-6 text-emerald-600" />
+          <span>Variable = Magic Box</span>
         </h3>
         <p className="mt-1 text-sm font-medium text-slate-600">
-          Tap a toy to put it inside the labeled box!
+          Tap an item to put it inside the labeled box!
         </p>
 
-        {/* Animated Container Visualization */}
         <div className="mt-4 flex flex-col items-center rounded-2xl bg-gradient-to-b from-emerald-50 to-teal-50 p-5">
           <span className="rounded-full bg-emerald-600 px-3 py-0.5 font-mono text-xs font-bold text-white">
             myBox
           </span>
           <div
             key={boxValue.id}
-            className="animate-pop-in mt-2 flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-dashed border-emerald-400 bg-white text-5xl shadow-inner"
+            className="animate-pop-in mt-2 flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-dashed border-emerald-400 bg-white shadow-inner"
           >
-            {boxValue.emoji}
+            <ActiveBoxIcon className={`h-12 w-12 ${boxValue.color}`} />
           </div>
           <p className="mt-2 text-xs font-extrabold text-emerald-900">
             Inside myBox: <span className="underline">{boxValue.label}</span>
           </p>
 
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {BOX_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setBoxValue(item);
-                  speak(`Awesome! Now myBox holds a ${item.label}!`);
-                }}
-                className={`flex items-center gap-1.5 rounded-2xl border-2 px-3 py-2 text-sm font-extrabold transition ${
-                  boxValue.id === item.id
-                    ? "border-emerald-500 bg-emerald-500 text-white scale-105"
-                    : "border-emerald-200 bg-white text-slate-800 hover:bg-emerald-50"
-                }`}
-              >
-                <span className="text-lg">{item.emoji}</span>
-                <span>{item.label}</span>
-              </button>
-            ))}
+            {BOX_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setBoxValue(item);
+                    speak(`Awesome! Now myBox holds a ${item.label}!`);
+                  }}
+                  className={`duo-btn inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-black ${
+                    boxValue.id === item.id ? "duo-green" : "duo-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Card 2: Sequencing */}
-      <div className="rounded-3xl border-4 border-sky-200 bg-white p-6 shadow-md">
+      <div className="rounded-3xl border-2 border-sky-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-black text-sky-800">
             CONCEPT 2 • SEQUENCING
@@ -105,12 +124,13 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
             type="button"
             onClick={() =>
               speak(
-                "Sequencing means doing steps in the right order! First wake up, second brush teeth, third play and code!"
+                "Sequencing means doing steps in the right order! First step 1, then step 2, then step 3!"
               )
             }
-            className="rounded-full bg-sky-500 px-3 py-1 text-xs font-extrabold text-white shadow-xs hover:bg-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-300"
+            className="duo-btn duo-blue inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
           >
-            🔊 Listen
+            <LuVolume2 className="h-3.5 w-3.5" />
+            <span>Listen</span>
           </button>
         </div>
 
@@ -123,30 +143,33 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
 
         <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl bg-sky-50 p-5">
           {[
-            { num: "1", emoji: "🧦", label: "Socks" },
-            { num: "2", emoji: "👟", label: "Shoes" },
-            { num: "3", emoji: "🏃", label: "Run!" },
-          ].map((step, idx) => (
-            <div key={step.num} className="flex items-center gap-2">
-              <div className="flex flex-col items-center rounded-2xl bg-white px-4 py-3 shadow-xs">
-                <span className="text-xs font-black text-sky-500">
-                  Step {step.num}
-                </span>
-                <span className="mt-1 text-3xl">{step.emoji}</span>
-                <span className="mt-1 text-xs font-bold text-slate-700">
-                  {step.label}
-                </span>
+            { num: "1", icon: LuRocket, label: "Prep", color: "text-sky-600" },
+            { num: "2", icon: LuZap, label: "Boost", color: "text-amber-500" },
+            { num: "3", icon: LuSparkles, label: "Launch!", color: "text-emerald-600" },
+          ].map((step, idx) => {
+            const Icon = step.icon;
+            return (
+              <div key={step.num} className="flex items-center gap-2">
+                <div className="flex flex-col items-center rounded-2xl bg-white px-4 py-3 shadow-xs">
+                  <span className="text-xs font-black text-sky-500">
+                    Step {step.num}
+                  </span>
+                  <Icon className={`mt-1.5 h-8 w-8 ${step.color}`} />
+                  <span className="mt-1.5 text-xs font-bold text-slate-700">
+                    {step.label}
+                  </span>
+                </div>
+                {idx < 2 && (
+                  <LuArrowRight className="h-5 w-5 text-sky-400" />
+                )}
               </div>
-              {idx < 2 && (
-                <span className="text-xl font-black text-sky-400">➜</span>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
       {/* Card 3: Loops */}
-      <div className="rounded-3xl border-4 border-orange-200 bg-white p-6 shadow-md">
+      <div className="rounded-3xl border-2 border-orange-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-black text-orange-800">
             CONCEPT 3 • LOOPS
@@ -158,14 +181,16 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
                 `A loop repeats an action! Right now Pip will hop ${loopCount} times in a row!`
               )
             }
-            className="rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold text-white shadow-xs hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-300"
+            className="duo-btn duo-gold inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
           >
-            🔊 Listen
+            <LuVolume2 className="h-3.5 w-3.5" />
+            <span>Listen</span>
           </button>
         </div>
 
-        <h3 className="mt-3 text-xl font-black text-slate-900">
-          Repeat Power 🔁
+        <h3 className="mt-3 flex items-center gap-2 text-xl font-black text-slate-900">
+          <LuRepeat className="h-6 w-6 text-orange-500" />
+          <span>Repeat Power</span>
         </h3>
         <p className="mt-1 text-sm font-medium text-slate-600">
           Pick how many times to repeat Pip&apos;s hop!
@@ -182,27 +207,23 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
                   setHopTrigger((t) => t + 1);
                   speak(`Loop set to ${n}! Hop ${n} times!`);
                 }}
-                className={`rounded-2xl border-2 px-4 py-2 text-sm font-black transition ${
-                  loopCount === n
-                    ? "border-orange-500 bg-orange-500 text-white"
-                    : "border-orange-200 bg-white text-orange-900 hover:bg-orange-100"
+                className={`duo-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-sm font-black ${
+                  loopCount === n ? "duo-gold" : "duo-white"
                 }`}
               >
-                🔁 ×{n}
+                <LuRepeat className="h-4 w-4" />
+                <span>×{n}</span>
               </button>
             ))}
           </div>
-          <div
-            key={hopTrigger}
-            className="mt-4 flex justify-center gap-3 text-4xl"
-          >
+          <div key={hopTrigger} className="mt-4 flex justify-center gap-3">
             {Array.from({ length: loopCount }).map((_, i) => (
               <span
                 key={i}
-                className="animate-pop-in inline-block rounded-2xl bg-white p-2 shadow-xs"
+                className="animate-pop-in inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-orange-500 shadow-xs"
                 style={{ animationDelay: `${i * 90}ms` }}
               >
-                🦊
+                <LuPawPrint className="h-7 w-7" />
               </span>
             ))}
           </div>
@@ -210,7 +231,7 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
       </div>
 
       {/* Card 4: Conditions */}
-      <div className="rounded-3xl border-4 border-violet-200 bg-white p-6 shadow-md">
+      <div className="rounded-3xl border-2 border-violet-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-black text-violet-800">
             CONCEPT 4 • IF CONDITIONS
@@ -224,14 +245,16 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
                   : "If it is sunny, then wear cool sunglasses!"
               )
             }
-            className="rounded-full bg-violet-500 px-3 py-1 text-xs font-extrabold text-white shadow-xs hover:bg-violet-600 focus:outline-none focus:ring-4 focus:ring-violet-300"
+            className="duo-btn duo-purple inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
           >
-            🔊 Listen
+            <LuVolume2 className="h-3.5 w-3.5" />
+            <span>Listen</span>
           </button>
         </div>
 
-        <h3 className="mt-3 text-xl font-black text-slate-900">
-          Smart Choices ❓
+        <h3 className="mt-3 flex items-center gap-2 text-xl font-black text-slate-900">
+          <LuCircleHelp className="h-6 w-6 text-violet-600" />
+          <span>Smart Choices</span>
         </h3>
         <p className="mt-1 text-sm font-medium text-slate-600">
           Tap the weather to see what Pip decides!
@@ -245,13 +268,12 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
                 setIsRaining(true);
                 speak("It is raining! IF rain, THEN open umbrella!");
               }}
-              className={`rounded-2xl border-2 px-4 py-2 text-sm font-extrabold ${
-                isRaining
-                  ? "border-violet-500 bg-violet-600 text-white"
-                  : "border-violet-200 bg-white text-violet-900"
+              className={`duo-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-sm font-black ${
+                isRaining ? "duo-purple" : "duo-white"
               }`}
             >
-              🌧️ Rainy
+              <LuCloudRain className="h-4 w-4" />
+              <span>Rainy</span>
             </button>
             <button
               type="button"
@@ -259,23 +281,29 @@ export default function KidsConceptCards({ audioEnabled, onCompanionSpeak }: Pro
                 setIsRaining(false);
                 speak("It is sunny! IF sun, THEN put on sunglasses!");
               }}
-              className={`rounded-2xl border-2 px-4 py-2 text-sm font-extrabold ${
-                !isRaining
-                  ? "border-amber-500 bg-amber-400 text-amber-950"
-                  : "border-violet-200 bg-white text-violet-900"
+              className={`duo-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-sm font-black ${
+                !isRaining ? "duo-gold" : "duo-white"
               }`}
             >
-              ☀️ Sunny
+              <LuSun className="h-4 w-4" />
+              <span>Sunny</span>
             </button>
           </div>
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white px-5 py-3 shadow-xs">
-            <span className="text-3xl">{isRaining ? "🌧️" : "☀️"}</span>
-            <span className="text-sm font-black text-violet-600">THEN</span>
-            <span className="text-4xl">{isRaining ? "☂️" : "🕶️"}</span>
+            {isRaining ? (
+              <LuCloudRain className="h-8 w-8 text-sky-500" />
+            ) : (
+              <LuSun className="h-8 w-8 text-amber-500" />
+            )}
+            <span className="text-xs font-black text-violet-600">THEN</span>
+            {isRaining ? (
+              <LuUmbrella className="h-8 w-8 text-violet-600" />
+            ) : (
+              <LuGlasses className="h-8 w-8 text-amber-600" />
+            )}
           </div>
         </div>
       </div>
     </div>
   );
 }
-

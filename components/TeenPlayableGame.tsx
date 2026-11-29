@@ -1,6 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  LuArrowLeft,
+  LuArrowRight,
+  LuCircleDot,
+  LuCoins,
+  LuPlay,
+  LuRotateCcw,
+} from "react-icons/lu";
 import { playCorrectSound, playWrongSound } from "@/lib/sounds";
 
 interface Props {
@@ -143,9 +151,14 @@ export default function TeenPlayableGame({ coinPoints = 10 }: Props) {
   return (
     <div className="mt-3 rounded-2xl border border-slate-700 bg-slate-950 p-3">
       <div className="mb-2 flex items-center justify-between text-xs font-bold">
-        <span className="text-amber-400">🪙 Score: {score}</span>
-        <span className="text-slate-400">
-          +{coinPoints} pts/coin • Dodge 🔴 Meteors
+        <span className="inline-flex items-center gap-1 text-amber-400">
+          <LuCoins className="h-3.5 w-3.5" />
+          <span>Score: {score}</span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-slate-400">
+          <span>+{coinPoints} pts/coin • Dodge</span>
+          <LuCircleDot className="h-3.5 w-3.5 text-rose-500" />
+          <span>Meteors</span>
         </span>
       </div>
 
@@ -165,9 +178,10 @@ export default function TeenPlayableGame({ coinPoints = 10 }: Props) {
             onMouseLeave={() => (keysRef.current.left = false)}
             onTouchStart={() => (keysRef.current.left = true)}
             onTouchEnd={() => (keysRef.current.left = false)}
-            className="duo-btn duo-blue rounded-xl px-4 py-2 text-xs font-black"
+            className="duo-btn duo-blue inline-flex items-center gap-1 rounded-xl px-4 py-2 text-xs font-black"
           >
-            ◀ Left
+            <LuArrowLeft className="h-3.5 w-3.5" />
+            <span>Left</span>
           </button>
           <button
             type="button"
@@ -176,18 +190,34 @@ export default function TeenPlayableGame({ coinPoints = 10 }: Props) {
             onMouseLeave={() => (keysRef.current.right = false)}
             onTouchStart={() => (keysRef.current.right = true)}
             onTouchEnd={() => (keysRef.current.right = false)}
-            className="duo-btn duo-blue rounded-xl px-4 py-2 text-xs font-black"
+            className="duo-btn duo-blue inline-flex items-center gap-1 rounded-xl px-4 py-2 text-xs font-black"
           >
-            Right ▶
+            <span>Right</span>
+            <LuArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
         <button
           type="button"
           onClick={startGame}
-          className="duo-btn duo-green rounded-xl px-4 py-2 text-xs font-black"
+          className="duo-btn duo-green inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-black"
         >
-          {playing ? "Restart 🔄" : gameOver ? "Game Over — Retry ▶" : "Play Live Game ▶"}
+          {playing ? (
+            <>
+              <LuRotateCcw className="h-3.5 w-3.5" />
+              <span>Restart</span>
+            </>
+          ) : gameOver ? (
+            <>
+              <LuPlay className="h-3.5 w-3.5 fill-current" />
+              <span>Game Over — Retry</span>
+            </>
+          ) : (
+            <>
+              <LuPlay className="h-3.5 w-3.5 fill-current" />
+              <span>Play Live Game</span>
+            </>
+          )}
         </button>
       </div>
     </div>
