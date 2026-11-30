@@ -279,31 +279,31 @@ export default function TeenGuidedDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-16 text-slate-100">
+    <div className="min-h-screen bg-white pb-16 text-slate-900">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-800 bg-slate-900/90 p-5 shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200/90 bg-slate-50/70 p-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 text-slate-950 shadow-md">
-              <LuZap className="h-6 w-6" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+              <LuZap className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-600">
                 Guided Learning Studio • Ages 9–15
               </span>
-              <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
+              <h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                 {openItem ? openItem.title : "Your For You Studio Feed"}
               </h1>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-black text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-black text-emerald-700">
               <LuZap className="h-3.5 w-3.5" />
               <span>{xp} XP</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-black text-amber-400">
-              <LuFlame className="h-3.5 w-3.5 fill-amber-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-black text-amber-700">
+              <LuFlame className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
               <span>9 Days</span>
             </span>
             <button
@@ -312,7 +312,7 @@ export default function TeenGuidedDashboardPage() {
                 setOpenItemId(null);
                 setShowOnboarding(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
             >
               <LuSlidersHorizontal className="h-3.5 w-3.5" />
               <span>Edit Interests ({selectedInterests.length})</span>
@@ -329,8 +329,8 @@ export default function TeenGuidedDashboardPage() {
                 onClick={() => setActiveFilter("for_you")}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
                   activeFilter === "for_you"
-                    ? "bg-emerald-400 text-slate-950"
-                    : "bg-slate-900 text-slate-300 hover:bg-slate-800"
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
                 }`}
               >
                 <LuSparkles className="h-3.5 w-3.5" />
@@ -348,8 +348,8 @@ export default function TeenGuidedDashboardPage() {
                     onClick={() => setActiveFilter(intId)}
                     className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
                       active
-                        ? "bg-white text-slate-950"
-                        : "bg-slate-900 text-slate-300 hover:bg-slate-800"
+                        ? "bg-slate-900 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export default function TeenGuidedDashboardPage() {
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
                   activeFilter === "saved"
                     ? "bg-amber-400 text-slate-950"
-                    : "bg-slate-900 text-slate-300 hover:bg-slate-800"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
                 }`}
               >
                 <LuBookmark className="h-3.5 w-3.5" />
@@ -373,8 +373,8 @@ export default function TeenGuidedDashboardPage() {
             </div>
 
             {personalizedFeed.length === 0 ? (
-              <div className="rounded-3xl border border-slate-800 bg-slate-900 p-10 text-center">
-                <p className="text-sm font-bold text-slate-400">
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-10 text-center">
+                <p className="text-sm font-bold text-slate-500">
                   No saved labs yet — tap the bookmark icon on any card to save it!
                 </p>
               </div>
@@ -392,13 +392,13 @@ export default function TeenGuidedDashboardPage() {
                   return (
                     <article
                       key={item.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 shadow-md transition hover:-translate-y-1 hover:border-slate-700"
+                      className="flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-md"
                     >
                       <div
                         className={`relative bg-gradient-to-br ${item.gradient} p-5 text-white`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 text-[11px] font-extrabold backdrop-blur-xs">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-[11px] font-extrabold backdrop-blur-xs">
                             <InterestIcon className="h-3.5 w-3.5" />
                             <span>{item.subtopics.length} Subtopics</span>
                           </span>
@@ -418,32 +418,32 @@ export default function TeenGuidedDashboardPage() {
                           {item.techStack.map((tech) => (
                             <span
                               key={tech}
-                              className="rounded-md bg-black/25 px-2 py-0.5 font-mono text-[10px] font-bold"
+                              className="rounded-md bg-black/20 px-2 py-0.5 font-mono text-[10px] font-bold"
                             >
                               {tech}
                             </span>
                           ))}
                           {doneCount > 0 && (
-                            <span className="rounded-md bg-emerald-400/25 px-2 py-0.5 text-[10px] font-bold text-emerald-100">
+                            <span className="rounded-md bg-white/25 px-2 py-0.5 text-[10px] font-bold text-white">
                               {doneCount}/{item.subtopics.length} Done
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 p-4">
+                      <div className="flex items-center justify-between gap-2 bg-white p-4">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => toggleLike(item.id)}
                             className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                               liked
-                                ? "bg-rose-500/20 text-rose-400"
-                                : "bg-slate-800 text-slate-400 hover:text-white"
+                                ? "bg-rose-50 text-rose-500"
+                                : "bg-slate-100 text-slate-500 hover:text-slate-900"
                             }`}
                           >
                             <LuHeart
-                              className={`h-3.5 w-3.5 ${liked ? "fill-rose-400" : ""}`}
+                              className={`h-3.5 w-3.5 ${liked ? "fill-rose-500" : ""}`}
                             />
                             <span>{item.likesBase + (liked ? 1 : 0)}</span>
                           </button>
@@ -453,12 +453,12 @@ export default function TeenGuidedDashboardPage() {
                             aria-label="Save project"
                             className={`rounded-xl p-2 transition ${
                               saved
-                                ? "bg-amber-500/20 text-amber-400"
-                                : "bg-slate-800 text-slate-400 hover:text-white"
+                                ? "bg-amber-50 text-amber-500"
+                                : "bg-slate-100 text-slate-500 hover:text-slate-900"
                             }`}
                           >
                             <LuBookmark
-                              className={`h-3.5 w-3.5 ${saved ? "fill-amber-400" : ""}`}
+                              className={`h-3.5 w-3.5 ${saved ? "fill-amber-500" : ""}`}
                             />
                           </button>
                         </div>
@@ -483,12 +483,11 @@ export default function TeenGuidedDashboardPage() {
         {/* TEACH -> TRY IT OUT IN SANDBOX (WITH SUBTOPICS) */}
         {openItem && activeSubtopic && (
           <section className="mt-6 space-y-5">
-            {/* Top Controls + Subtopic Stepper */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setOpenItemId(null)}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
               >
                 <LuArrowLeft className="h-4 w-4" />
                 <span>Back to Feed</span>
@@ -497,7 +496,7 @@ export default function TeenGuidedDashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowBridge((b) => !b)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-cyan-300 hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-slate-100"
               >
                 <LuPuzzle className="h-3.5 w-3.5" />
                 <span>{showBridge ? "Hide" : "Show"} Blocks → Code Bridge</span>
@@ -505,12 +504,12 @@ export default function TeenGuidedDashboardPage() {
             </div>
 
             {/* Subtopics Rail */}
-            <div className="rounded-3xl border border-slate-800 bg-slate-900 p-4">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                   Subtopics • Step-by-Step
                 </span>
-                <span className="text-xs font-bold text-emerald-400">
+                <span className="text-xs font-bold text-emerald-600">
                   {
                     openItem.subtopics.filter((s) =>
                       completedSubtopics.includes(s.id)
@@ -537,13 +536,13 @@ export default function TeenGuidedDashboardPage() {
                       }}
                       className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-xs font-extrabold transition ${
                         active
-                          ? "border-emerald-400 bg-emerald-500/15 text-emerald-300"
+                          ? "border-emerald-400 bg-emerald-50 text-emerald-900 shadow-xs"
                           : done
-                          ? "border-slate-700 bg-slate-800/90 text-emerald-400 hover:border-slate-600"
-                          : "border-slate-800 bg-slate-950/70 text-slate-400 hover:text-white"
+                          ? "border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50/50"
+                          : "border-slate-200 bg-white text-slate-600 hover:text-slate-900"
                       }`}
                     >
-                      {done && <LuCheck className="h-3.5 w-3.5" />}
+                      {done && <LuCheck className="h-3.5 w-3.5 text-emerald-600" />}
                       <span>{sub.title}</span>
                     </button>
                   );
@@ -553,31 +552,31 @@ export default function TeenGuidedDashboardPage() {
 
             {/* Optional Blocks-to-Code Bridge */}
             {showBridge && (
-              <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/30 p-5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-300">
-                  <LuPuzzle className="h-4 w-4 text-amber-400" />
+              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                  <LuPuzzle className="h-4 w-4 text-amber-500" />
                   <span>→</span>
-                  <LuCode className="h-4 w-4 text-emerald-400" />
+                  <LuCode className="h-4 w-4 text-emerald-600" />
                   <span>Blocks-to-Code Bridge</span>
                 </span>
                 <div className="mt-3 grid gap-4 md:grid-cols-2">
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-                    <p className="text-[11px] font-bold uppercase text-amber-300">
+                  <div className="rounded-xl border border-indigo-100 bg-white p-4">
+                    <p className="text-[11px] font-bold uppercase text-amber-600">
                       Visual Block Logic
                     </p>
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       {openItem.blocksEquivalent.blocks.map((b) => (
                         <span
                           key={b}
-                          className="rounded-xl border-b-2 border-amber-600 bg-amber-400 px-3 py-1.5 text-xs font-black text-slate-950"
+                          className="rounded-xl border-b-2 border-amber-500 bg-amber-300 px-3 py-1.5 text-xs font-black text-amber-950"
                         >
                           {b}
                         </span>
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
-                    <p className="text-[11px] font-bold uppercase text-emerald-300">
+                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                    <p className="text-[11px] font-bold uppercase text-emerald-400">
                       Real {openItem.language.toUpperCase()} Syntax
                     </p>
                     <pre className="mt-2 overflow-x-auto font-mono text-xs text-emerald-200">
@@ -589,17 +588,17 @@ export default function TeenGuidedDashboardPage() {
             )}
 
             {/* TEACH CARD: Mini-Lesson + Try It Prompt */}
-            <div className="rounded-3xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="max-w-3xl">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-[11px] font-extrabold text-cyan-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-[11px] font-extrabold text-sky-700">
                     <LuBookOpen className="h-3.5 w-3.5" />
                     <span>LEARN • {activeSubtopic.conceptTag}</span>
                   </span>
-                  <h2 className="mt-2.5 text-xl font-black text-white">
+                  <h2 className="mt-2.5 text-xl font-black text-slate-900">
                     {activeSubtopic.lessonTitle}
                   </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                     {activeSubtopic.explanation}
                   </p>
                 </div>
@@ -607,7 +606,7 @@ export default function TeenGuidedDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setShowHint((h) => !h)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100"
                 >
                   <LuLightbulb className="h-3.5 w-3.5" />
                   <span>{showHint ? "Hide Hint" : "Need a Hint?"}</span>
@@ -615,26 +614,26 @@ export default function TeenGuidedDashboardPage() {
               </div>
 
               <div className="mt-4 grid gap-3 md:grid-cols-2">
-                <div className="rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     Key Syntax
                   </p>
-                  <code className="mt-1 block font-mono text-xs text-emerald-300">
+                  <code className="mt-1 block font-mono text-xs font-semibold text-indigo-700">
                     {activeSubtopic.keySyntax}
                   </code>
                 </div>
-                <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/25 px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                     Try It in the Sandbox
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-emerald-100">
+                  <p className="mt-1 text-xs font-semibold text-emerald-950">
                     {activeSubtopic.tryItPrompt}
                   </p>
                 </div>
               </div>
 
               {showHint && (
-                <p className="mt-3 rounded-xl bg-amber-500/10 px-4 py-2.5 text-xs font-bold text-amber-200">
+                <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900">
                   Hint: {activeSubtopic.hint}
                 </p>
               )}
@@ -642,7 +641,7 @@ export default function TeenGuidedDashboardPage() {
 
             {/* SANDBOX EDITOR + LIVE PREVIEW / GAME */}
             <div className="grid gap-6 lg:grid-cols-12">
-              <div className="flex flex-col rounded-3xl border border-slate-800 bg-slate-900 p-5 lg:col-span-7">
+              <div className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className={`inline-block rounded-full bg-gradient-to-r ${openItem.gradient} px-3 py-0.5 text-[11px] font-extrabold text-white`}
@@ -657,7 +656,7 @@ export default function TeenGuidedDashboardPage() {
                         [activeSubtopic.id]: activeSubtopic.starterCode,
                       }))
                     }
-                    className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-300 hover:bg-slate-700"
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100"
                   >
                     Reset Code
                   </button>
@@ -673,14 +672,14 @@ export default function TeenGuidedDashboardPage() {
                   }
                   spellCheck={false}
                   rows={10}
-                  className="mt-4 w-full rounded-2xl border border-slate-700 bg-slate-950 p-4 font-mono text-sm leading-relaxed text-emerald-300 focus:border-emerald-400 focus:outline-none"
+                  className="mt-4 w-full rounded-2xl border border-slate-800 bg-slate-900 p-4 font-mono text-sm leading-relaxed text-emerald-300 focus:border-emerald-500 focus:outline-none"
                 />
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={handleRunCode}
-                    className={`inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r ${openItem.gradient} px-6 py-3 text-sm font-black text-white shadow-md transition hover:opacity-95`}
+                    className="duo-btn duo-green inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-black"
                   >
                     <LuPlay className="h-4 w-4 fill-current" />
                     <span>Run &amp; Check Subtopic</span>
@@ -697,7 +696,7 @@ export default function TeenGuidedDashboardPage() {
                           `Loaded ${openItem.subtopics[nextIdx].title}. Try it in the sandbox!`,
                         ]);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-xs font-extrabold text-white hover:bg-slate-700"
+                      className="duo-btn duo-white inline-flex items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-extrabold"
                     >
                       <span>Next Subtopic</span>
                       <LuArrowRight className="h-4 w-4" />
@@ -706,21 +705,21 @@ export default function TeenGuidedDashboardPage() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-slate-800 bg-slate-900 p-5 lg:col-span-5">
-                <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-slate-300">
+              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+                <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-slate-700">
                   {openItem.language === "html" ? (
                     <>
-                      <LuMonitor className="h-4 w-4 text-cyan-400" />
+                      <LuMonitor className="h-4 w-4 text-sky-600" />
                       <span>Live Browser Preview</span>
                     </>
                   ) : openItem.playableCanvas ? (
                     <>
-                      <LuGamepad2 className="h-4 w-4 text-violet-400" />
+                      <LuGamepad2 className="h-4 w-4 text-violet-600" />
                       <span>Playable 2D Space Dodge MVP</span>
                     </>
                   ) : (
                     <>
-                      <LuTerminal className="h-4 w-4 text-emerald-400" />
+                      <LuTerminal className="h-4 w-4 text-emerald-600" />
                       <span>Execution Console</span>
                     </>
                   )}
@@ -740,7 +739,7 @@ export default function TeenGuidedDashboardPage() {
                 )}
 
                 {openItem.language === "html" && (
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-slate-700 bg-white">
+                  <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white">
                     <iframe
                       title="Web Dev Live Preview"
                       srcDoc={
@@ -753,7 +752,7 @@ export default function TeenGuidedDashboardPage() {
                   </div>
                 )}
 
-                <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
+                <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-200">
                   {consoleOutput.map((line, i) => (
                     <div
                       key={`${line}-${i}`}
